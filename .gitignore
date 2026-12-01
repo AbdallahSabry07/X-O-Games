@@ -1,0 +1,25 @@
+.vs/
+x64/
+x86/
+Debug/
+Release/
+ipch/
+VoleMach.*/
+*.user
+*.suo
+*.obj
+*.pdb
+*.ilk
+*.log
+*.exe
+*.vscode/
+
+# Qt Creator / CMake
+build/
+build-*/
+cmake-build-*/
+.qtcreator/
+CMakeLists.txt.user*
+*.autosave
+*.o
+*.a

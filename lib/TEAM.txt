@@ -1,0 +1,25 @@
+// File with team details and who did which part of the code
+SECTION:       S29,30
+TA_NAME:       Mennat Allah Mamdouh
+
+ZIP_FILE:      CS213_A3_Part1_S29_20250382_20250473_20250700_20250480.zip
+
+ID1:           20250382
+NAME1:         Abdallah Sabry Mohammed Ahmad 
+FILES1:        **************
+
+ID2:           20250473
+NAME2:         Fayrouz Ibrahim Ali Ahmed
+FILES2:        **************
+
+ID3:           20250700
+NAME3:         Nada Ibrahim Abdelnabi
+FILES3:        **************
+
+ID4:           20250480
+NAME4:         Kareem Ahmed Taha Ismael
+FILES4:        **************
+
+GITHUB:        https://github.com/AbdallahSabry07/X-O-Games
+VIDEO_DESIGN:  https://youtube.com/...
+VIDEO_GUI:     https://youtube.com/...
