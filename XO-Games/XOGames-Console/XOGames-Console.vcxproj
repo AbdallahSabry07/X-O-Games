@@ -141,12 +141,16 @@
   <ItemGroup>
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MemoryBoard.cpp" />
+    <ClCompile Include="MemoryUI.cpp" />
     <ClCompile Include="NumericalBoard.cpp" />
+    <ClCompile Include="NumericalUI.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="C:\Users\ebrah\Downloads\BoardGame_Framework.h" />
     <ClInclude Include="MemoryBoard.h" />
+    <ClInclude Include="MemoryUI.h" />
     <ClInclude Include="NumericalBoard.h" />
+    <ClInclude Include="NumericalUI.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
