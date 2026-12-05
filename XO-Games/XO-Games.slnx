@@ -1,0 +1,8 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="XOGames-Console/XOGames-Console.vcxproj" Id="181c87be-a970-41c5-9f9e-2d227394acdd" />
+  <Project Path="XOGames-GUI/XOGames-GUI.vcxproj" Id="d4f4efee-4538-4b07-adef-2d7a2bb55718" />
+</Solution>
