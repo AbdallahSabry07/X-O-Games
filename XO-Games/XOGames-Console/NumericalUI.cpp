@@ -5,6 +5,65 @@ using namespace bgf;
 
 
 
+vector<int> NumericalUI::getAvailableNumbers(const Player<int>& player)
+{
+	vector<int> numbers;
+	const Board<int>* board = player.get_board_ptr();
+	if (!board) return {};
+
+	const vector<vector<int>>& board_matrix = board->get_board_matrix();
+	if (player.get_symbol() == 'O')
+	{
+		for (int k = 1; k <= 9; k+=2)
+		{
+			bool found = false;
+			for (unsigned int i = 0; i < board_matrix.size(); ++i)
+			{
+				for (unsigned int j = 0; j < board_matrix[i].size(); ++j)
+				{
+					if (board_matrix[i][j] == k)
+					{
+						found = true;
+					}
+				}
+			}
+			if (found == false) numbers.push_back(k);	
+		}
+	}
+	else
+	{
+		for (int k = 2; k <= 8; k += 2)
+		{
+			bool found = false;
+			for (unsigned int i = 0; i < board_matrix.size(); ++i)
+			{
+				for (unsigned int j = 0; j < board_matrix[i].size(); ++j)
+				{
+					if (board_matrix[i][j] == k)
+					{
+						found = true;
+					}
+				}
+			}
+			if (found == false) numbers.push_back(k);
+		}
+	}
+	return numbers;
+}
+
+bool NumericalUI::isValidNumber(int number, const Player<int>& player)
+{
+	vector<int> availableNumbers = getAvailableNumbers(player);
+	for (int n : availableNumbers)
+	{
+		if (n == number)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
 NumericalUI::NumericalUI() : ConsoleUI<int>(3){}
 
 array<shared_ptr<Player<int>>, 2>NumericalUI::setup_players() {
@@ -37,15 +96,25 @@ optional<Move<int>> NumericalUI:: get_human_move(const Player<int>& player) {
 	int row;
 	int col;
 	int chosenNum;
+	vector<int> availableNumbers = getAvailableNumbers(player);
 
 	cout << player.get_name() << " (" << player.get_symbol()
-		<< "), enter x and y (0 to 2), and your move: ";
+		<< "), enter the row and column (0 to 2), and a number from the available options: ";
+	for (unsigned int i = 0; i < availableNumbers.size(); i++)
+	{
+		cout << availableNumbers[i] << " ";
+	}
 
 	while (!(cin >> row >> col >> chosenNum) || row < 0 || row > 2
-		|| col < 0 || col > 2 ) {
+		|| col < 0 || col > 2 || !isValidNumber(chosenNum, player)) {
 		cin.clear();
 		cin.ignore(numeric_limits<streamsize>::max(), '\n');
-		cout << "Invalid input, please enter two numbers between 0 and 2, and a number ";
+		cout << "Invalid input, please enter two numbers between 0 and 2, and a number from the available options: ";
+		for (unsigned int i = 0; i < availableNumbers.size(); i++)
+		{
+			cout << availableNumbers[i] << " ";
+		}
+		cout << "enter row, column, number: ";
 	}
 
 	return Move<int>(row, col, chosenNum);

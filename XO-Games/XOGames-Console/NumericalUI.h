@@ -9,6 +9,8 @@ using namespace bgf;
 class NumericalUI : public ConsoleUI<int> 
 {
 public:
+	vector<int> getAvailableNumbers(const Player<int>& player);
+	bool isValidNumber(int number, const Player<int>& player);
 
 	NumericalUI();
 
