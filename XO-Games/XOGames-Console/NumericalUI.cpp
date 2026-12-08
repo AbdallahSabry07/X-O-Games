@@ -1,5 +1,8 @@
 #include "NumericalUI.h"
 #include <iostream>
+#include <iomanip>
+#include <string>
+#include <vector>
 using namespace std;
 using namespace bgf;
 
@@ -98,24 +101,59 @@ optional<Move<int>> NumericalUI:: get_human_move(const Player<int>& player) {
 	int chosenNum;
 	vector<int> availableNumbers = getAvailableNumbers(player);
 
-	cout << player.get_name() << " (" << player.get_symbol()
-		<< "), enter the row and column (0 to 2), and a number from the available options: ";
+	cout << player.get_name() << "'s turn\n"
+		<< "Choose a cell by row and column (each between 0 and 2), and a number from the available options:\n";
+	cout << "Available numbers: ";
 	for (unsigned int i = 0; i < availableNumbers.size(); i++)
 	{
 		cout << availableNumbers[i] << " ";
 	}
+	cout << "\nEnter row, column, number: ";
 
 	while (!(cin >> row >> col >> chosenNum) || row < 0 || row > 2
 		|| col < 0 || col > 2 || !isValidNumber(chosenNum, player)) {
 		cin.clear();
 		cin.ignore(numeric_limits<streamsize>::max(), '\n');
-		cout << "Invalid input, please enter two numbers between 0 and 2, and a number from the available options: ";
+		cout << "Invalid input, please enter two numbers between 0 and 2, and a number from the available options:\n ";
+		cout << "Available numbers: ";
 		for (unsigned int i = 0; i < availableNumbers.size(); i++)
 		{
 			cout << availableNumbers[i] << " ";
 		}
-		cout << "enter row, column, number: ";
+		cout << "\nEnter row, column, number: ";
 	}
 
 	return Move<int>(row, col, chosenNum);
+}
+
+void NumericalUI::display_board_matrix(const vector<vector<int>>& matrix) const
+{
+	if (matrix.empty() || matrix[0].empty()) return;
+
+	int rows = static_cast<int>(matrix.size());
+	int cols = static_cast<int>(matrix[0].size());
+
+	cout << "\n    ";
+	for (int j = 0; j < cols; ++j)
+		cout << setw(cell_width + 1) << j;
+	cout << "\n   " << string((cell_width + 2) * cols, '-') << "\n";
+
+	for (int i = 0; i < rows; ++i) {
+		cout << setw(2) << i << " |";
+		for (int j = 0; j < cols; ++j) {
+
+			cout << setw(cell_width);
+			if (matrix[i][j] == BLANK) {
+				cout << ' ' << " |";
+			}
+			else {
+				cout << matrix[i][j] << " |";
+			}
+			
+		}
+		cout << "\n   " << string((cell_width + 2) * cols, '-') << "\n";
+
+	}
+	
+	cout << endl;
 }

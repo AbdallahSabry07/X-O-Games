@@ -3,21 +3,22 @@
 #include <optional>
 #include <string>
 #include <vector>
-using namespace std;
-using namespace bgf;
+#include <array>
+#include <memory>
 
 class NumericalUI : public ConsoleUI<int> 
 {
 public:
-	vector<int> getAvailableNumbers(const Player<int>& player);
-	bool isValidNumber(int number, const Player<int>& player);
+	static constexpr int BLANK = 0;
+	std::vector<int> getAvailableNumbers(const bgf::Player<int>& player);
+	bool isValidNumber(int number, const bgf::Player<int>& player);
 
 	NumericalUI();
 
-	array<shared_ptr<Player<int>>, 2>setup_players() override;
-	optional<Move<int>> get_human_move(const Player<int>& player) override;
+	std::array<std::shared_ptr<bgf::Player<int>>, 2>setup_players() override;
+	std::optional<Move<int>> get_human_move(const bgf::Player<int>& player) override;
 
-	void display_board_matrix(const vector<vector<int>>& matrix) const override; 
+	void display_board_matrix(const std::vector<std::vector<int>>& matrix) const override; 
 
 };
 
