@@ -17,7 +17,7 @@ vector<int> NumericalUI::getAvailableNumbers(const Player<int>& player)
 	const vector<vector<int>>& board_matrix = board->get_board_matrix();	// get the board matrix from the board and store it in a const reference vector variable
 	// if the player's symbol is odd, 
 	// check for odd numbers from 1 to 9, if the player is even
-	if (player.get_symbol() == '1')
+	if (player.get_symbol() == 1)
 	{
 		for (int k = 1; k <= 9; k+=2)
 		{
@@ -100,8 +100,8 @@ array<shared_ptr<Player<int>>, 2>NumericalUI::setup_players() { // 2 players, on
 
 	return {
 		//creates the two players
-		create_player("Player 1 (ODD)", '1'),
-		create_player("Player 2 (EVEN)", '2')
+		create_player("Player 1 (ODD)", 1),
+		create_player("Player 2 (EVEN)", 2)
 	};
 }
 
