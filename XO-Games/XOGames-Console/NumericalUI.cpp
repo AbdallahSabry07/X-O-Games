@@ -100,8 +100,8 @@ array<shared_ptr<Player<int>>, 2>NumericalUI::setup_players() { // 2 players, on
 
 	return {
 		//creates the two players
-		create_player("Player 1 (ODD)", 'O'),
-		create_player("Player 2 (EVEN)", 'E')
+		create_player("Player 1 (ODD)", '1'),
+		create_player("Player 2 (EVEN)", '2')
 	};
 }
 
