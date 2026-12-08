@@ -144,6 +144,7 @@
     <ClCompile Include="MemoryUI.cpp" />
     <ClCompile Include="NumericalBoard.cpp" />
     <ClCompile Include="NumericalUI.cpp" />
+    <ClCompile Include="Source1.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="C:\Users\ebrah\Downloads\BoardGame_Framework.h" />
