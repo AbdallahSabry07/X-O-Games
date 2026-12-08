@@ -1,20 +1,50 @@
-// XOGames-Console.cpp : This file contains the 'main' function. Program execution begins and ends there.
-//
-
+#include "BoardGame_Framework.h"
+#include "NumericalBoard.h"
+#include "NumericalUI.h"
+#include "MemoryBoard.h"
+#include "MemoryUI.h"
 #include <iostream>
 
-int main()
-{
-    std::cout << "Hello World!\n";
+
+void play_Numerical() {
+    auto ui = std::make_shared<NumericalConsoleUI>();
+    auto board = std::make_shared<NumericalBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<int> game(board, players, ui);
+    game.run();
 }
 
-// Run program: Ctrl + F5 or Debug > Start Without Debugging menu
-// Debug program: F5 or Debug > Start Debugging menu
+int main() {
+    while (true) {
+        std::cout << "\n==============================\n"
+            << "   FCAI Board Games Menu\n"
+            << "==============================\n"
+            << "1. Numerical X-O \n"
+            << "2. Memory X-O (3x3)\n"
+            << "0. Exit\n"
+            << "Choose a game: ";
 
-// Tips for Getting Started: 
-//   1. Use the Solution Explorer window to add/manage files
-//   2. Use the Team Explorer window to connect to source control
-//   3. Use the Output window to see build output and other messages
-//   4. Use the Error List window to view errors
-//   5. Go to Project > Add New Item to create new code files, or Project > Add Existing Item to add existing code files to the project
-//   6. In the future, to open this project again, go to File > Open > Project and select the .sln file
+        int choice;
+        if (!(std::cin >> choice)) {
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            continue;
+        }
+
+        if (choice == 0) break;
+
+        switch (choice) {
+        case 1:
+            play_Numerical();
+            break;
+        case 2:
+            // play_Memory();
+            break;
+        default:
+            std::cout << "Invalid choice. Try again.\n";
+            break;
+        }
+    }
+    return 0;
+}
