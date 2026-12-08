@@ -91,8 +91,9 @@ array<shared_ptr<Player<int>>, 2>NumericalUI::setup_players() { // 2 players, on
 		case PlayerType::RANDOM:
 			return make_shared<RandomPlayer<int>>(name, symbol);
 
-			//TODO (bonus): case PlayerType::AI:
-			//	return make_shared<>
+		case PlayerType::AI:
+			cout << "No AI player available yet. Defaulting to Human player.\n";
+			return make_shared<Player<int>>(name, symbol, PlayerType::HUMAN);
 
 		}
 		};
@@ -113,7 +114,7 @@ optional<Move<int>> NumericalUI::get_human_move(const Player<int>& player) { // 
 
 
 	//prompts the player to enter a row, column, and number
-	cout << player.get_name() << "'s turn\n"
+	cout << player.get_name() << "'s turn\n------------------\n"
 		<< "Choose a cell by row and column (each between 0 and 2), and a number from the available options:\n";
 	cout << "Available numbers: ";
 	for (unsigned int i = 0; i < availableNumbers.size(); i++)
@@ -130,7 +131,8 @@ optional<Move<int>> NumericalUI::get_human_move(const Player<int>& player) { // 
 
 		cin.ignore(numeric_limits<streamsize>::max(), '\n');	//ignores the rest of the input line to prevent invalid input
 
-		cout << "Invalid input, please enter two numbers between 0 and 2, and a number from the available options:\n ";
+		cout << "---------------------------------\n"
+			<< "Invalid input. Please enter two numbers between 0 and 2 for row and column, and a number from the available options.\n";
 		cout << "Available numbers: ";
 		for (unsigned int i = 0; i < availableNumbers.size(); i++)
 		{

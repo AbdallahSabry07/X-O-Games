@@ -7,7 +7,7 @@
 
 
 void play_Numerical() {
-    auto ui = std::make_shared<NumericalConsoleUI>();
+    auto ui = std::make_shared<NumericalUI>();
     auto board = std::make_shared<NumericalBoard>();
     auto players = ui->setup_players();
 
@@ -20,8 +20,8 @@ int main() {
         std::cout << "\n==============================\n"
             << "   FCAI Board Games Menu\n"
             << "==============================\n"
-            << "1. Numerical X-O \n"
-            << "2. Memory X-O (3x3)\n"
+            << "1. Numerical Tic-Tac-Toe (3x3)\n"
+            << "2. Memory Tic-Tac-Toe (3x3)\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
