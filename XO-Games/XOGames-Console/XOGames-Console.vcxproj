@@ -139,18 +139,36 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="diamond.cpp" />
+    <ClCompile Include="FivexFiveTTT.cpp" />
+    <ClCompile Include="FourInARow.cpp" />
+    <ClCompile Include="FourxFourTTT.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MemoryBoard.cpp" />
     <ClCompile Include="MemoryUI.cpp" />
+    <ClCompile Include="misere.cpp" />
     <ClCompile Include="NumericalBoard.cpp" />
     <ClCompile Include="NumericalUI.cpp" />
+    <ClCompile Include="pyramid.cpp" />
+    <ClCompile Include="SUS.cpp" />
+    <ClCompile Include="word.cpp" />
+    <ClCompile Include="XO_Game.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="C:\Users\ebrah\Downloads\BoardGame_Framework.h" />
+    <ClInclude Include="diamond.h" />
+    <ClInclude Include="FivexFiveTTT.h" />
+    <ClInclude Include="FourInARow.h" />
+    <ClInclude Include="FourxFourTTT.h" />
     <ClInclude Include="MemoryBoard.h" />
     <ClInclude Include="MemoryUI.h" />
+    <ClInclude Include="misere.h" />
     <ClInclude Include="NumericalBoard.h" />
     <ClInclude Include="NumericalUI.h" />
+    <ClInclude Include="pyramid.h" />
+    <ClInclude Include="SUS.h" />
+    <ClInclude Include="word.h" />
+    <ClInclude Include="XO_Game.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
