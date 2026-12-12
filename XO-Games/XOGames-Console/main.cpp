@@ -3,6 +3,13 @@
 #include "NumericalUI.h"
 #include "MemoryBoard.h"
 #include "MemoryUI.h"
+#include "FiveByFiveTTT.h"
+#include "diamond.h"
+#include "FourInARow.h"
+#include "misere.h"
+#include "pyramid.h"
+#include "SUS.h"
+#include "word.h"
 #include "XO_Game.h"
 #include <iostream>
 
@@ -67,11 +74,11 @@ void play_4x4TTT() {
 }
 
 void play_5x5TTT() {
-	//auto ui = std::make_shared<>();
-	//auto board = std::make_shared<>();
-	//auto players = ui->setup_players();
-	//bgf::GameEngine<char> game(board, players, ui);
-	//game.run();
+	auto ui = std::make_shared<FiveByFiveUI>();
+	auto board = std::make_shared<FiveByFiveBoard>();
+	auto players = ui->setup_players();
+	bgf::GameEngine<char> game(board, players, ui);
+	game.run();
 }
 
 void play_diamond() {

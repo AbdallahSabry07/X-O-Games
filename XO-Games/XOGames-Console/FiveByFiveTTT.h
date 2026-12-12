@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+//========Board=======
 class FiveByFiveBoard : public bgf::Board<char> {
 private:
     static constexpr char BLANK = ' ';
@@ -25,4 +26,12 @@ public:
 
     std::unique_ptr<bgf::Board<char>> clone() const override;
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
+};
+//==========UI==========
+class FiveByFiveUI : public bgf::ConsoleUI<char> {
+public:
+    FiveByFiveUI();
+
+    std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;
+    std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char>& player) override;
 };
