@@ -140,7 +140,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="diamond.cpp" />
-    <ClCompile Include="FivexFiveTTT.cpp" />
+    <ClCompile Include="FiveByFiveTTT.cpp" />
     <ClCompile Include="FourInARow.cpp" />
     <ClCompile Include="FourxFourTTT.cpp" />
     <ClCompile Include="main.cpp" />
@@ -157,7 +157,7 @@
   <ItemGroup>
     <ClInclude Include="C:\Users\ebrah\Downloads\BoardGame_Framework.h" />
     <ClInclude Include="diamond.h" />
-    <ClInclude Include="FivexFiveTTT.h" />
+    <ClInclude Include="FiveByFiveTTT.h" />
     <ClInclude Include="FourInARow.h" />
     <ClInclude Include="FourxFourTTT.h" />
     <ClInclude Include="MemoryBoard.h" />
