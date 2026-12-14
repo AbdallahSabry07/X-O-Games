@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 #include <unordered_set>
+#include <random>
 
 //======= Word TTT Board =========
 class WordBoard : public bgf::Board<char> {
@@ -25,6 +26,17 @@ public:
     
     void readFile(); //a method that reads the attached file "dic.txt"
     bool isValidWord(const std::string& playerInput) const; //a method to check word's validation
+};
+
+//========= Word TTT Smart AI ===========
+class WordAI : public bgf::Player<char> {
+private:
+    int max_depth;
+    std::mt19937 rng{ std::random_device{}() }; // random number generator
+    int search(WordBoard& b, int depth, bool maximizing) const;
+public:
+    WordAI(std::string name, char symbol, int max_depth = 2);
+    std::optional<bgf::Move<char>> choose_move() override;
 };
 
 //========= Word TTT UI ===========
