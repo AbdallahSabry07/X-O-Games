@@ -3,6 +3,13 @@
 #include "NumericalUI.h"
 #include "MemoryBoard.h"
 #include "MemoryUI.h"
+#include "FiveByFiveTTT.h"
+#include "diamond.h"
+#include "FourInARow.h"
+#include "misere.h"
+#include "pyramid.h"
+#include "SUS.h"
+#include "word.h"
 #include "XO_Game.h"
 #include "SUS.h"
 #include "FourInARow.h"
@@ -53,11 +60,11 @@ void play_misere() {
 }
 
 void play_word() {
-	//auto ui = std::make_shared<>();
-	//auto board = std::make_shared<>();
-	//auto players = ui->setup_players();
-	//bgf::GameEngine<char> game(board, players, ui);
-	//game.run();
+	auto ui = std::make_shared<WordUI>();
+	auto board = std::make_shared<WordBoard>();
+	auto players = ui->setup_players();
+	bgf::GameEngine<char> game(board, players, ui);
+	game.run();
 }
 
 void play_4x4TTT() {
@@ -69,11 +76,11 @@ void play_4x4TTT() {
 }
 
 void play_5x5TTT() {
-	//auto ui = std::make_shared<>();
-	//auto board = std::make_shared<>();
-	//auto players = ui->setup_players();
-	//bgf::GameEngine<char> game(board, players, ui);
-	//game.run();
+	auto ui = std::make_shared<FiveByFiveUI>();
+	auto board = std::make_shared<FiveByFiveBoard>();
+	auto players = ui->setup_players();
+	bgf::GameEngine<char> game(board, players, ui);
+	game.run();
 }
 
 void play_diamond() {
@@ -123,23 +130,24 @@ int main() {
             << "4. SUS (3x3)\n"
 			<< "5. Misere Tic-Tac-Toe (3x3)\n"
 			<< "6. Word Tic-Tac-Toe (3x3)\n"
-			<< "7. To be added (group game)\n\n"
+			<< "7. To be added (group game)\n"
 			<< "------------------------------\n"
 			<< "~~(4x4) GAMES~~\n"
 			<< "------------------------------\n"
-			<< "8. 4x4 Tic-Tac-Toe\n\n"
+			<< "8. 4x4 Tic-Tac-Toe\n"
 			<< "------------------------------\n"
 			<< "~~(5x5) GAMES~~\n"
 			<< "------------------------------\n"
 			<< "9. 5x5 Tic-Tac-Toe\n"
-			<< "10. Diamond Tic-Tac-Toe (5x5)\n\n"
+			<< "10. Diamond Tic-Tac-Toe (5x5)\n"
 			<< "------------------------------\n"
 			<< "~~COMPLEX-CELL GAMES~~\n"
 			<< "------------------------------\n"
 			<< "11. Four-in-a-row (6x7)\n"
 			<< "12. Pyramid Tic-Tac-Toe\n"
-			<< "------------------------------\n\n"
+			<< "------------------------------\n"
             << "0. Exit\n"
+			<< "------------------------------\n"
             << "Choose a game: ";
 
         int choice;

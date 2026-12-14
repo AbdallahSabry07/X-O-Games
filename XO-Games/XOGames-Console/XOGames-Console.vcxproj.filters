@@ -45,9 +45,6 @@
     <ClCompile Include="FourxFourTTT.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="FivexFiveTTT.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="diamond.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -55,6 +52,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="pyramid.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="FiveByFiveTTT.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -89,9 +89,6 @@
     <ClInclude Include="FourxFourTTT.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="FivexFiveTTT.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="diamond.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -101,5 +98,11 @@
     <ClInclude Include="pyramid.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="FiveByFiveTTT.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="C:\Users\ebrah\Downloads\dic.txt" />
   </ItemGroup>
 </Project>
