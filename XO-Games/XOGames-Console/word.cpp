@@ -124,6 +124,96 @@ vector<Move<char>> WordBoard::get_valid_moves(char letter) const {
 	}
 	return moves;
 }
+// ========= Word TTT Smart AI ========
+
+// Scores a position by looking ahead, assuming both sides play their best.
+// Called AFTER a move was played that did not form a word.
+//   depth      : how many moves ahead we already are (the root move was depth 0)
+//   maximizing : true  -> it's MY turn (I want the highest score)
+//                false -> it's the OPPONENT's turn (they want the lowest score)
+// Scores: +10 - depth = I form a word, depth - 10 = the opponent forms a word, 0 = nothing yet
+int WordAI::search(WordBoard& b, int depth, bool maximizing) const
+{
+	// Base case: reached the depth limit or the board is full -> no result, score 0
+	if (depth == max_depth || b.get_n_moves() >= 9) return 0;
+
+	// Start from the worst possible value for whoever is choosing,
+	// so the first real score always replaces it
+	int best = maximizing ? -1000 : 1000;
+
+	for (int i = 0; i < 3; i++) {                       // every row
+		for (int j = 0; j < 3; j++) {                   // every column
+			if (b.get_cell(i, j) != ' ') continue;      // skip occupied cells
+
+			for (char letter = 'A'; letter <= 'Z'; letter++) {   // try all 26 letters
+				Move<char> move(i, j, letter);
+				b.update_board(move);                   // play the candidate move
+
+				int score;
+				if (b.is_win(*this)) {
+					// A word now exists, so whoever just moved formed it.
+					// Winning sooner is better, hence the depth in the formula.
+					score = maximizing ? (10 - depth) : (depth - 10);
+				}
+				else {
+					// No word yet: let the other side reply (turn flips with !maximizing)
+					score = search(b, depth + 1, !maximizing);
+				}
+
+				b.undo_move(move);                      // restore the board for the next candidate
+
+				// I keep the highest score, the opponent keeps the lowest
+				best = maximizing ? max(best, score) : min(best, score);
+			}
+		}
+	}
+	return best;
+}
+
+WordAI::WordAI(string name, char symbol, int max_depth)
+	: Player<char>(name, symbol, PlayerType::AI), max_depth(max_depth) {}
+
+optional<Move<char>> WordAI::choose_move() {
+	const Board<char>* real = get_board_ptr();
+	if (!real) return nullopt;
+
+	unique_ptr<Board<char>> copy = real->clone();
+	WordBoard* sim = dynamic_cast<WordBoard*>(copy.get());
+	if (!sim) return nullopt;
+
+	int best_score = -1000;
+	vector<Move<char>> best_moves;
+
+	for (int i = 0; i < 3; i++) {
+		for (int j = 0; j < 3; j++) {
+			if (sim->get_cell(i, j) != ' ') continue;      // skip occupied cells
+
+			for (char letter = 'A'; letter <= 'Z'; letter++) {
+				Move<char> move(i, j, letter);
+				sim->update_board(move);
+
+				int score;
+				if (sim->is_win(*this)) score = 10;        // this move forms a word
+				else score = search(*sim, 1, false);       // otherwise, see the opponent's reply
+
+				sim->undo_move(move);
+
+				if (score > best_score) {                  // strictly better: start a new list
+					best_score = score;
+					best_moves.clear();
+					best_moves.push_back(move);
+				}
+				else if (score == best_score) {            // tie: keep it as a candidate
+					best_moves.push_back(move);
+				}
+			}
+		}
+	}
+
+	if (best_moves.empty()) return nullopt;
+	uniform_int_distribution<int> dist(0, static_cast<int>(best_moves.size()) - 1);
+	return best_moves[dist(rng)];
+}
 
 //========== ConsoleUI ============
 
@@ -138,7 +228,7 @@ array<shared_ptr<Player<char>>, 2> WordUI::setup_players() {
 		case PlayerType::RANDOM:
 			return make_shared<RandomPlayer<char>>(name, symbol);
 		case PlayerType::AI:
-			cout << "No Smart AI player option yet, defaulting to human..";
+			return make_shared<WordAI>(name, symbol);
 		case PlayerType::HUMAN:
 		default:
 			return make_shared<Player<char>>(name, symbol,PlayerType::HUMAN);

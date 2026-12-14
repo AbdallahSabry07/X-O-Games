@@ -283,27 +283,40 @@ char FiveByFiveAI::opponent_symbol() const {
     return (symbol == 'X') ? 'O' : 'X';
 }
 
+// Scores a board from this AI's point of view:
+// positive = I'm ahead, negative = the opponent is ahead.
 int FiveByFiveAI::evaluate(const FiveByFiveBoard& b) const {
+    // Completed sequences are what actually win the game, so they count the most:
+    // (my sequences - opponent's sequences) * 10
     int score = 10 * (b.count_player_sequences(symbol)
         - b.count_player_sequences(opponent_symbol()));
 
-    const int dx[4] = { 0, 1, 1, 1 };   // directions: right, down, down-right, down-left
+    // The 4 directions a line of 3 can go, as (row step, column step) pairs:
+    // right, down, down-right, down-left. (The reverse directions cover the same cells.)
+    const int dx[4] = { 0, 1, 1, 1 };
     const int dy[4] = { 1, 0, 1, -1 };
 
-    for (int i = 0; i < 5; i++) {
-        for (int j = 0; j < 5; j++) {
-            for (int d = 0; d < 4; d++) {
+    // Look at every possible "window" of 3 cells in a line:
+    for (int i = 0; i < 5; i++){                  // window start row
+        for (int j = 0; j < 5; j++)  {                   // window start column
+            for (int d = 0; d < 4; d++) {               // window direction
+
+                // Skip windows whose 3rd cell would fall outside the board
                 if (!b.in_bounds(i + 2 * dx[d], j + 2 * dy[d])) continue;
 
+                // Count how many cells of this window belong to each player
                 int mine = 0, theirs = 0;
-
                 for (int k = 0; k < 3; k++) {
                     char c = b.get_cell(i + k * dx[d], j + k * dy[d]);
                     if (c == symbol) mine++;
                     else if (c == opponent_symbol()) theirs++;
+                    // anything else is an empty cell, so we ignore it
                 }
 
+                // Two of mine and none of theirs: one more mark completes a sequence (+3)
                 if (theirs == 0 && mine == 2) score += 3;
+                // The same threat from the opponent (-3). Playing in the empty cell
+                // removes this penalty, which is what makes the AI block.
                 if (mine == 0 && theirs == 2) score -= 3;
             }
         }
