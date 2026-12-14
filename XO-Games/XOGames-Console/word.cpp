@@ -4,6 +4,8 @@
 #include <limits>
 #include <fstream>
 #include <string>
+#include <cctype>
+#include <random>
 
 
 using namespace bgf;
@@ -13,37 +15,39 @@ using namespace std;
 
 void WordBoard::readFile()
 {
-	ifstream file("dic.txt");
-	if (!file.is_open()) {
+	ifstream file("dic.txt"); //read the  file
+	if (!file.is_open()) { 
 		cout << "File couldn't be opened.";
 		return;
 	}
-	string line;
+	string line; //a container
 	while (getline(file, line)) {
-		dictionary.insert(line);
+		dictionary.insert(line); //insert/store it in dictionary variable
 	}
 }
 
-WordBoard::WordBoard():Board<char>(3, 3, BLANK){
+//initializes the 3x3 board with blank cells, and reads the file once
+WordBoard::WordBoard():Board<char>(3, 3, BLANK){ 
 	readFile();
 }
 
-bool WordBoard::isValidWord(string sequence) const {
-	return dictionary.find(sequence) != dictionary.end();
+bool WordBoard::isValidWord(const string& sequence) const { 
+	return dictionary.find(sequence) != dictionary.end(); //check if the sequence is valid (exists in dic)
 }
 
 bool WordBoard::update_board(const Move<char>& move) {
 	int x = move.get_x();
 	int y = move.get_y();
 	char symbol = move.get_symbol();
-	//handle all letters
 
-	if (!in_bounds(x, y) || board[x][y] != BLANK) return false;
+	if (!in_bounds(x, y) || board[x][y] != BLANK 
+		|| !isalpha(static_cast<unsigned char>(symbol))) return false;
 
-	board[x][y] = symbol;
+	board[x][y] = toupper(static_cast<unsigned char>(symbol));
 	n_moves++;
 	return true;
 }
+
 bool WordBoard::undo_move(const Move<char>& move) {
 	int x = move.get_x();
 	int y = move.get_y();
@@ -56,13 +60,16 @@ bool WordBoard::undo_move(const Move<char>& move) {
 	--n_moves;
 	return true;
 }
+
+//checks every possible sequence in the board and if its valid
 bool WordBoard::is_win(const Player<char>& player) const {
 	string seq;
+
 	//check horizontal
 	for (int i = 0; i < 3; i++) {
 		for (int j = 0; j < 3; j++)
 		{
-			seq += board[i][j];
+			if(board[i][j] != BLANK) seq += board[i][j];
 		}
 		if (isValidWord(seq)) return true;
 		seq.clear();
@@ -71,7 +78,7 @@ bool WordBoard::is_win(const Player<char>& player) const {
 	//check vertical
 	for (int j = 0; j < 3; j++) {
 		for (int i = 0; i < 3; i++) {
-			seq += board[i][j];
+			if (board[i][j] != BLANK) seq += board[i][j];
 		}
 		if (isValidWord(seq)) return true;
 		seq.clear();
@@ -79,13 +86,13 @@ bool WordBoard::is_win(const Player<char>& player) const {
 	seq.clear();
 	//check diagonals
 	for (int i = 0; i < 3;i++) {
-		seq += board[i][i];
+		if (board[i][i] != BLANK) seq += board[i][i];
 	}
 	if (isValidWord(seq)) return true;
 	seq.clear();
 	//check anti diagonal
 	for (int i = 0; i < 3; i++) {
-		seq += board[i][2 - i];
+		if (board[i][2-i] != BLANK) seq += board[i][2 - i];
 	}
 	if (isValidWord(seq)) return true;
 	
@@ -94,6 +101,28 @@ bool WordBoard::is_win(const Player<char>& player) const {
 
 bool WordBoard::is_draw(const bgf::Player<char>& player) const {
 	return n_moves == 9 && !is_win(player);
+}
+
+unique_ptr<Board<char>> WordBoard::clone() const {
+	return make_unique<WordBoard>(*this);
+}
+
+vector<Move<char>> WordBoard::get_valid_moves(char letter) const {
+	vector<Move<char>> moves;
+	moves.reserve(9 - n_moves);
+	random_device rd;		//create a random device(provides a source of random values)
+	mt19937 gen(rd());			// creates the actual number generator
+	uniform_int_distribution<>dist(0, 25);	 //creates the distribution between the alphabet letters
+
+	for (int i = 0; i < rows; ++i) {
+		for (int j = 0; j < columns; ++j) {
+			if (board[i][j] == BLANK) {
+				char randomLetter = 'A' + dist(gen);		 // asks the dist to generate a random integer using gen
+				moves.emplace_back(i, j, randomLetter);
+			}
+		}
+	}
+	return moves;
 }
 
 //========== ConsoleUI ============
@@ -118,8 +147,8 @@ array<shared_ptr<Player<char>>, 2> WordUI::setup_players() {
 
 
 	return {
-		create_player("Player 1", '1'),
-		create_player("Player 2", '2')
+		create_player("Player 1", 'A'),
+		create_player("Player 2", 'B')
 	};
 }
 
@@ -128,9 +157,15 @@ optional<Move<char>> WordUI::get_human_move(const Player<char>& player)
 	int x, y;
 	char letter;
 	cout << "\n" << player.get_name() << "'s turn\n------------------\n"
-		<< "Enter x and y (0 and 2) and a letter\n";
+		<< "Enter row and column (0 to 2), and a letter\n";
 
-	while (!(cin >> x >> y >> letter)) {
-
+	while (!(cin >> x >> y >> letter) || x < 0 || x > 2 || y < 0 || y > 2 
+		|| !isalpha(static_cast<unsigned char>(letter))) {
+		cin.clear();
+		cin.ignore(numeric_limits<streamsize>::max(), '\n');
+		cout << "Invalid input. Please enter two numbers between 0 and 2, and a valid letter: ";
 	}
+	letter = toupper(static_cast<unsigned char>(letter));
+	
+	return Move<char>(x,y,letter);
 }

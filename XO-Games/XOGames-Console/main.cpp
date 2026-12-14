@@ -58,11 +58,11 @@ void play_misere() {
 }
 
 void play_word() {
-	//auto ui = std::make_shared<>();
-	//auto board = std::make_shared<>();
-	//auto players = ui->setup_players();
-	//bgf::GameEngine<char> game(board, players, ui);
-	//game.run();
+	auto ui = std::make_shared<WordUI>();
+	auto board = std::make_shared<WordBoard>();
+	auto players = ui->setup_players();
+	bgf::GameEngine<char> game(board, players, ui);
+	game.run();
 }
 
 void play_4x4TTT() {

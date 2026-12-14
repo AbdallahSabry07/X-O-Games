@@ -11,7 +11,7 @@
 class WordBoard : public bgf::Board<char> {
 private:
     static constexpr char BLANK = ' ';
-    std::unordered_set<std::string> dictionary;
+    std::unordered_set<std::string> dictionary; //a variable to store the file's contents in
 public:
     WordBoard();
 
@@ -23,8 +23,8 @@ public:
     std::unique_ptr<bgf::Board<char>> clone() const override;
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
     
-    void readFile();
-    bool isValidWord(std::string playerInput) const;
+    void readFile(); //a method that reads the attached file "dic.txt"
+    bool isValidWord(const std::string& playerInput) const; //a method to check word's validation
 };
 
 //========= Word TTT UI ===========

@@ -102,4 +102,7 @@
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
+  <ItemGroup>
+    <Text Include="C:\Users\ebrah\Downloads\dic.txt" />
+  </ItemGroup>
 </Project>
