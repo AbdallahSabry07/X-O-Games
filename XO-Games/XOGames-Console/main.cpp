@@ -4,6 +4,8 @@
 #include "MemoryBoard.h"
 #include "MemoryUI.h"
 #include "XO_Game.h"
+#include "SUS.h"
+#include "FourInARow.h"
 #include <iostream>
 
 
@@ -35,11 +37,11 @@ void play_memory()
 }
 
 void play_SUS() {
-	//auto ui = std::make_shared<>();
-	//auto board = std::make_shared<>();
-	//auto players = ui->setup_players();
-	//bgf::GameEngine<char> game(board, players, ui);
-	//game.run();
+	auto ui = std::make_shared<SUSConsole>();
+	auto board = std::make_shared<SUSboard>();
+	auto players = ui->setup_players();
+	bgf::GameEngine<char> game(board, players, ui);
+	game.run();
 }
 
 void play_misere() {
@@ -83,11 +85,11 @@ void play_diamond() {
 }
 
 void play_four_in_a_row() {
-	//auto ui = std::make_shared<>();
-	//auto board = std::make_shared<>();
-	//auto players = ui->setup_players();
-	//bgf::GameEngine<char> game(board, players, ui);
-	//game.run();
+	auto ui = std::make_shared<FourInARowConsole>();
+	auto board = std::make_shared<FourInARowBoard>();
+	auto players = ui->setup_players();
+	bgf::GameEngine<char> game(board, players, ui);
+	game.run();
 }
 
 void play_pyramid() {
