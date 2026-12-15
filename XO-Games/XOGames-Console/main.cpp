@@ -52,11 +52,11 @@ void play_SUS() {
 }
 
 void play_misere() {
-	//auto ui = std::make_shared<>();
-	//auto board = std::make_shared<>();
-	//auto players = ui->setup_players();
-	//bgf::GameEngine<char> game(board, players, ui);
-	//game.run();
+	auto ui = std::make_shared<MisereConsoleUI>();
+	auto board = std::make_shared<MisereBoard>();
+	auto players = ui->setup_players();
+	bgf::GameEngine<char> game(board, players, ui);
+	game.run();
 }
 
 void play_word() {
@@ -86,11 +86,11 @@ void play_5x5TTT() {
 }
 
 void play_diamond() {
-	//auto ui = std::make_shared<>();
-	//auto board = std::make_shared<>();
-	//auto players = ui->setup_players();
-	//bgf::GameEngine<char> game(board, players, ui);
-	//game.run();
+	auto ui = std::make_shared<DiamondConsoleUI>();
+	auto board = std::make_shared<MisereBoard>();
+	auto players = ui->setup_players();
+	bgf::GameEngine<char> game(board, players, ui);
+	game.run();
 }
 
 void play_four_in_a_row() {
@@ -109,7 +109,7 @@ void play_pyramid() {
 	//game.run();
 }
 
-void play_group_game() {
+void play_infinity_xo() {
 // auto ui = std::make_shared<>();
 //auto board = std::make_shared<>();
 //auto players = ui->setup_players();
@@ -178,7 +178,7 @@ int main() {
 			play_word();
 			break;
 		case 7:
-			play_group_game();
+			play_infinity_xo();
 			break;
 		case 8:
 			play_4x4TTT();
