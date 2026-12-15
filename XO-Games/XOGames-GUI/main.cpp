@@ -8,11 +8,6 @@
 //     each side.
 //   * "Start" builds a screen for the chosen game (see g_games) and shows it.
 //   * "Back to menu" (inside a game) destroys the game screen and shows the menu.
-//
-// PROJECT SETUP (Visual Studio): a Windows Desktop project (WinMain), NOT a Console project.
-//   Add:      GUI_Main.cpp, GameScreen.h, BoardScreen.h, Adapters.h,
-//             BoardGame_Framework.h, and every game's .h/.cpp
-//   Exclude:  main.cpp (console menu) and XO-Windows.cpp (the sample GUI)
 // =============================================================================
 #define NOMINMAX
 #include <windows.h>
