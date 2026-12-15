@@ -93,46 +93,43 @@
     </Image>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="main.cpp">
+    <ClCompile Include="..\Games\diamond.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\XOGames-Console\diamond.cpp">
+    <ClCompile Include="..\Games\FiveByFiveTTT.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\XOGames-Console\FiveByFiveTTT.cpp">
+    <ClCompile Include="..\Games\FourInARow.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\XOGames-Console\FourInARow.cpp">
+    <ClCompile Include="..\Games\FourxFourTTT.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\XOGames-Console\FourxFourTTT.cpp">
+    <ClCompile Include="..\Games\MemoryBoard.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\XOGames-Console\MemoryBoard.cpp">
+    <ClCompile Include="..\Games\MemoryUI.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\XOGames-Console\MemoryUI.cpp">
+    <ClCompile Include="..\Games\misere.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\XOGames-Console\misere.cpp">
+    <ClCompile Include="..\Games\NumericalBoard.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\XOGames-Console\NumericalBoard.cpp">
+    <ClCompile Include="..\Games\NumericalUI.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\XOGames-Console\NumericalUI.cpp">
+    <ClCompile Include="..\Games\pyramid.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\XOGames-Console\pyramid.cpp">
+    <ClCompile Include="..\Games\SUS.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\XOGames-Console\SUS.cpp">
+    <ClCompile Include="..\Games\word.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\XOGames-Console\word.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\XOGames-Console\XO_Game.cpp">
+    <ClCompile Include="..\Games\XO_Game.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
