@@ -27,6 +27,19 @@ public:
     std::unique_ptr<bgf::Board<char>> clone() const override;
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 };
+
+// ========= Smart AI ==========
+class FiveByFiveAI : public bgf::Player<char> {
+private:
+    int max_depth; // how many moves ahead to look
+    char opponent_symbol() const;
+    int evaluate(const FiveByFiveBoard& board) const;
+    int search(FiveByFiveBoard& board, int depth, int alpha, int beta, bool maximizing) const;
+public:
+    FiveByFiveAI(std::string name, char symbol, int max_depth = 4);
+    std::optional<bgf::Move<char>> choose_move() override;
+};
+
 //==========UI==========
 class FiveByFiveUI : public bgf::ConsoleUI<char> {
 public:

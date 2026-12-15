@@ -52,11 +52,11 @@ void play_SUS() {
 }
 
 void play_misere() {
-	//auto ui = std::make_shared<>();
-	//auto board = std::make_shared<>();
-	//auto players = ui->setup_players();
-	//bgf::GameEngine<char> game(board, players, ui);
-	//game.run();
+	auto ui = std::make_shared<MisereConsoleUI>();
+	auto board = std::make_shared<MisereBoard>();
+	auto players = ui->setup_players();
+	bgf::GameEngine<char> game(board, players, ui);
+	game.run();
 }
 
 void play_word() {
@@ -81,14 +81,16 @@ void play_5x5TTT() {
 	auto players = ui->setup_players();
 	bgf::GameEngine<char> game(board, players, ui);
 	game.run();
+	std::cout << '(' << "X: " << board->count_player_sequences('X')
+		<< "  O: " << board->count_player_sequences('O') << ')' << "\n";
 }
 
 void play_diamond() {
-	//auto ui = std::make_shared<>();
-	//auto board = std::make_shared<>();
-	//auto players = ui->setup_players();
-	//bgf::GameEngine<char> game(board, players, ui);
-	//game.run();
+	auto ui = std::make_shared<DiamondConsoleUI>();
+	auto board = std::make_shared<MisereBoard>();
+	auto players = ui->setup_players();
+	bgf::GameEngine<char> game(board, players, ui);
+	game.run();
 }
 
 void play_four_in_a_row() {
@@ -107,7 +109,7 @@ void play_pyramid() {
 	//game.run();
 }
 
-void play_group_game() {
+void play_infinity_xo() {
 // auto ui = std::make_shared<>();
 //auto board = std::make_shared<>();
 //auto players = ui->setup_players();
@@ -120,7 +122,7 @@ int main() {
         std::cout << "\n==============================\n"
 			<< "Welcome to the FCAI Tic-Tac-Toe Game hub!\n"
 			<< "Pick a game from below:\n"
-            << "==============================\n\n"
+			<< "==============================\n\n"
 			<< "------------------------------\n"
 			<< "~~(3x3) GAMES~~\n"
 			<< "------------------------------\n"
@@ -132,12 +134,9 @@ int main() {
 			<< "6. Word Tic-Tac-Toe (3x3)\n"
 			<< "7. To be added (group game)\n"
 			<< "------------------------------\n"
-			<< "~~(4x4) GAMES~~\n"
+			<< "~~(4x4) & (5x5) GAMES~~\n"
 			<< "------------------------------\n"
 			<< "8. 4x4 Tic-Tac-Toe\n"
-			<< "------------------------------\n"
-			<< "~~(5x5) GAMES~~\n"
-			<< "------------------------------\n"
 			<< "9. 5x5 Tic-Tac-Toe\n"
 			<< "10. Diamond Tic-Tac-Toe (5x5)\n"
 			<< "------------------------------\n"
@@ -179,7 +178,7 @@ int main() {
 			play_word();
 			break;
 		case 7:
-			play_group_game();
+			play_infinity_xo();
 			break;
 		case 8:
 			play_4x4TTT();
