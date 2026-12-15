@@ -111,6 +111,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(SolutionDir)Games</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -139,18 +140,39 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="main.cpp" />
-    <ClCompile Include="MemoryBoard.cpp" />
-    <ClCompile Include="MemoryUI.cpp" />
-    <ClCompile Include="NumericalBoard.cpp" />
-    <ClCompile Include="NumericalUI.cpp" />
+    <Text Include="C:\Users\ebrah\Downloads\dic.txt" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="C:\Users\ebrah\Downloads\BoardGame_Framework.h" />
-    <ClInclude Include="MemoryBoard.h" />
-    <ClInclude Include="MemoryUI.h" />
-    <ClInclude Include="NumericalBoard.h" />
-    <ClInclude Include="NumericalUI.h" />
+    <ClInclude Include="..\Games\BoardGame_Framework.h" />
+    <ClInclude Include="..\Games\diamond.h" />
+    <ClInclude Include="..\Games\FiveByFiveTTT.h" />
+    <ClInclude Include="..\Games\FourInARow.h" />
+    <ClInclude Include="..\Games\FourxFourTTT.h" />
+    <ClInclude Include="..\Games\MemoryBoard.h" />
+    <ClInclude Include="..\Games\MemoryUI.h" />
+    <ClInclude Include="..\Games\misere.h" />
+    <ClInclude Include="..\Games\NumericalBoard.h" />
+    <ClInclude Include="..\Games\NumericalUI.h" />
+    <ClInclude Include="..\Games\pyramid.h" />
+    <ClInclude Include="..\Games\SUS.h" />
+    <ClInclude Include="..\Games\word.h" />
+    <ClInclude Include="..\Games\XO_Game.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\Games\diamond.cpp" />
+    <ClCompile Include="..\Games\FiveByFiveTTT.cpp" />
+    <ClCompile Include="..\Games\FourInARow.cpp" />
+    <ClCompile Include="..\Games\FourxFourTTT.cpp" />
+    <ClCompile Include="..\Games\MemoryBoard.cpp" />
+    <ClCompile Include="..\Games\MemoryUI.cpp" />
+    <ClCompile Include="..\Games\misere.cpp" />
+    <ClCompile Include="..\Games\NumericalBoard.cpp" />
+    <ClCompile Include="..\Games\NumericalUI.cpp" />
+    <ClCompile Include="..\Games\pyramid.cpp" />
+    <ClCompile Include="..\Games\SUS.cpp" />
+    <ClCompile Include="..\Games\word.cpp" />
+    <ClCompile Include="..\Games\XO_Game.cpp" />
+    <ClCompile Include="main.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

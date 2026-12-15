@@ -1,4 +1,4 @@
 #pragma once
-class NumericalUI
+class pyramid
 {};
 

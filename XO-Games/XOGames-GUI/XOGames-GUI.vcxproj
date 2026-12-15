@@ -111,6 +111,7 @@
       <PreprocessorDefinitions>_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(SolutionDir)Games</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -139,7 +140,24 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="AdapterHelpers.h" />
+    <ClInclude Include="Adapters.h" />
+    <ClInclude Include="Adapter_Diamond.h" />
+    <ClInclude Include="Adapter_FiveByFive.h" />
+    <ClInclude Include="Adapter_FourByFour.h" />
+    <ClInclude Include="Adapter_FourInARow.h" />
+    <ClInclude Include="Adapter_Infinity.h" />
+    <ClInclude Include="Adapter_Memory.h" />
+    <ClInclude Include="Adapter_Misere.h" />
+    <ClInclude Include="Adapter_Numerical.h" />
+    <ClInclude Include="Adapter_Pyramid.h" />
+    <ClInclude Include="Adapter_SUS.h" />
+    <ClInclude Include="Adapter_Word.h" />
+    <ClInclude Include="Adapter_XO.h" />
+    <ClInclude Include="BoardGame_Framework.h" />
+    <ClInclude Include="BoardScreen.h" />
     <ClInclude Include="framework.h" />
+    <ClInclude Include="GameScreen.h" />
     <ClInclude Include="Resource.h" />
     <ClInclude Include="targetver.h" />
     <ClInclude Include="XOGames-GUI.h" />
@@ -152,7 +170,19 @@
     <Image Include="XOGames-GUI.ico" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="main.cpp" />
+    <ClCompile Include="..\Games\diamond.cpp" />
+    <ClCompile Include="..\Games\FiveByFiveTTT.cpp" />
+    <ClCompile Include="..\Games\FourInARow.cpp" />
+    <ClCompile Include="..\Games\FourxFourTTT.cpp" />
+    <ClCompile Include="..\Games\MemoryBoard.cpp" />
+    <ClCompile Include="..\Games\MemoryUI.cpp" />
+    <ClCompile Include="..\Games\misere.cpp" />
+    <ClCompile Include="..\Games\NumericalBoard.cpp" />
+    <ClCompile Include="..\Games\NumericalUI.cpp" />
+    <ClCompile Include="..\Games\pyramid.cpp" />
+    <ClCompile Include="..\Games\SUS.cpp" />
+    <ClCompile Include="..\Games\word.cpp" />
+    <ClCompile Include="..\Games\XO_Game.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
