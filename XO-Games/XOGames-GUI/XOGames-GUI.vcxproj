@@ -139,7 +139,20 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="AdapterHelpers.h" />
     <ClInclude Include="Adapters.h" />
+    <ClInclude Include="Adapter_Diamond.h" />
+    <ClInclude Include="Adapter_FiveByFive.h" />
+    <ClInclude Include="Adapter_FourByFour.h" />
+    <ClInclude Include="Adapter_FourInARow.h" />
+    <ClInclude Include="Adapter_Infinity.h" />
+    <ClInclude Include="Adapter_Memory.h" />
+    <ClInclude Include="Adapter_Misere.h" />
+    <ClInclude Include="Adapter_Numerical.h" />
+    <ClInclude Include="Adapter_Pyramid.h" />
+    <ClInclude Include="Adapter_SUS.h" />
+    <ClInclude Include="Adapter_Word.h" />
+    <ClInclude Include="Adapter_XO.h" />
     <ClInclude Include="BoardGame_Framework.h" />
     <ClInclude Include="BoardScreen.h" />
     <ClInclude Include="framework.h" />
@@ -156,6 +169,19 @@
     <Image Include="XOGames-GUI.ico" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\XOGames-Console\diamond.cpp" />
+    <ClCompile Include="..\XOGames-Console\FiveByFiveTTT.cpp" />
+    <ClCompile Include="..\XOGames-Console\FourInARow.cpp" />
+    <ClCompile Include="..\XOGames-Console\FourxFourTTT.cpp" />
+    <ClCompile Include="..\XOGames-Console\MemoryBoard.cpp" />
+    <ClCompile Include="..\XOGames-Console\MemoryUI.cpp" />
+    <ClCompile Include="..\XOGames-Console\misere.cpp" />
+    <ClCompile Include="..\XOGames-Console\NumericalBoard.cpp" />
+    <ClCompile Include="..\XOGames-Console\NumericalUI.cpp" />
+    <ClCompile Include="..\XOGames-Console\pyramid.cpp" />
+    <ClCompile Include="..\XOGames-Console\SUS.cpp" />
+    <ClCompile Include="..\XOGames-Console\word.cpp" />
+    <ClCompile Include="..\XOGames-Console\XO_Game.cpp" />
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
