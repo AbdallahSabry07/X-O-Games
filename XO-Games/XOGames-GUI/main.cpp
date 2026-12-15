@@ -10,7 +10,8 @@
 //   * "Back to menu" (inside a game) destroys the game screen and shows the menu.
 //
 // PROJECT SETUP (Visual Studio): a Windows Desktop project (WinMain), NOT a Console project.
-//   Add:      GUI_Main.cpp, GameScreen.h, BoardScreen.h, Adapters.h,
+//   Add:      GUI_Main.cpp, GameScreen.h, BoardScreen.h, AdapterHelpers.h, Adapters.h,
+//             Adapter_*.h (one per game),
 //             BoardGame_Framework.h, and every game's .h/.cpp
 //   Exclude:  main.cpp (console menu) and XO-Windows.cpp (the sample GUI)
 // =============================================================================
@@ -19,46 +20,34 @@
 #include <memory>
 #include <vector>
 #include "GameScreen.h"
-#include "BoardScreen.h"
-#include "Adapters.h"
+#include "Adapters.h"        // pulls in BoardScreen.h and every game's adapter file
 
 // Control ids used on the MENU screen (cell ids start at 100, Back is 10)
 enum { ID_LIST = 20, ID_P1 = 21, ID_P2 = 22, ID_START = 23 };
 
-// -----------------------------------------------------------------------------
-// screen_of<T, AdapterT>() : builds a "factory" - a function that creates the
-// screen for one game. T is the cell type (char or int), AdapterT is the game's
-// adapter class from Adapters.h.
-// -----------------------------------------------------------------------------
-template <typename T, typename AdapterT>
-ScreenFactory screen_of() {
-    return [](const GameSetup& setup) -> std::unique_ptr<GameScreen> {
-        return std::make_unique<BoardScreen<T>>(std::make_shared<AdapterT>(), setup);
-        };
-}
-
 // One row of the game list: the name shown + how to build its screen.
-// nullptr = not connected yet (the menu says "coming soon").
 struct GameEntry { const char* name; ScreenFactory create; };
 
 // -----------------------------------------------------------------------------
-// THE GAME REGISTRY - wire each game here.
-// For every game you finish in Adapters.h, replace its `nullptr` with
-//     screen_of<char, TheAdapterName>()        (screen_of<int, ...> for Numerical)
+// THE GAME REGISTRY
+// GUI_XXX is a macro defined at the bottom of each game's Adapter_XXX.h:
+//   - screen_of<...>() once that adapter is finished (its XXX_READY switch is 1)
+//   - nullptr until then (the menu shows "coming soon")
+// So this list NEVER needs editing when a teammate finishes a game.
 // -----------------------------------------------------------------------------
 std::vector<GameEntry> g_games = {
-    { "Tic-Tac-Toe (XO)",        screen_of<char, XOAdapter>() },   // DONE
-    { "SUS",                     nullptr },   // TODO: screen_of<char, SUSAdapter>()
-    { "Four-in-a-row",           nullptr },   // TODO: screen_of<char, FourInRowAdapter>()
-    { "5 x 5 Tic-Tac-Toe",       nullptr },   // TODO: screen_of<char, FiveByFiveAdapter>()
-    { "Word Tic-Tac-Toe",        nullptr },   // TODO: screen_of<char, WordAdapter>()
-    { "Misere Tic-Tac-Toe",      nullptr },   // TODO: screen_of<char, MisereAdapter>()
-    { "Diamond Tic-Tac-Toe",     nullptr },   // TODO: screen_of<char, DiamondAdapter>()
-    { "4 x 4 Tic-Tac-Toe",       nullptr },   // TODO: screen_of<char, FourByFourAdapter>()
-    { "Pyramid Tic-Tac-Toe",     nullptr },   // TODO: screen_of<char, PyramidAdapter>()
-    { "Numerical Tic-Tac-Toe",   nullptr },   // TODO: screen_of<int,  NumericalAdapter>()
-    { "Infinity Tic-Tac-Toe",    nullptr },   // TODO: screen_of<char, InfinityAdapter>()
-    { "Memory Tic-Tac-Toe",      nullptr },   // TODO: screen_of<char, MemoryAdapter>()
+    { "Tic-Tac-Toe (XO)",        GUI_XO },
+    { "SUS",                     GUI_SUS },
+    { "Four-in-a-row",           GUI_FOURINAROW },
+    { "5 x 5 Tic-Tac-Toe",       GUI_FIVEBYFIVE },
+    { "Word Tic-Tac-Toe",        GUI_WORD },
+    { "Misere Tic-Tac-Toe",      GUI_MISERE },
+    { "Diamond Tic-Tac-Toe",     GUI_DIAMOND },
+    { "4 x 4 Tic-Tac-Toe",       GUI_FOURBYFOUR },
+    { "Pyramid Tic-Tac-Toe",     GUI_PYRAMID },
+    { "Numerical Tic-Tac-Toe",   GUI_NUMERICAL },
+    { "Infinity Tic-Tac-Toe",    GUI_INFINITY },
+    { "Memory Tic-Tac-Toe",      GUI_MEMORY },
 };
 
 std::unique_ptr<GameScreen> g_screen;     // the game currently on screen (null while on the menu)
