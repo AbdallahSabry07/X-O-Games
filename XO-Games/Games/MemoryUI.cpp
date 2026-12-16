@@ -20,8 +20,8 @@ MemoryUI::MemoryUI() : bgf::ConsoleUI<char>(3) {}
 				players[i] = std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
 			}
 			else {
-                std::cout << "AI player type is not implemented yet. Defaulting to Human.\n";
-				players[i] = std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
+                std::cout << "AI player type is not implemented yet. Defaulting to Random.\n";
+				players[i] = std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
 			}
 		}
 		return players;
