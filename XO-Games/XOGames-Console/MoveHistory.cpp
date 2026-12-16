@@ -1,17 +1,17 @@
 #include "MoveHistory.h"
 
-void MoveHistory::addMove(int row, int col) {
+void MoveHistory::add_mark(int row, int col) {
 	history.push(std::make_pair(row, col));
 }
 
-std::optional<std::pair<int, int>> MoveHistory::getOldest() const {
+std::optional<std::pair<int, int>> MoveHistory::get_oldest() const {
 	if (!history.empty()) {
 		return history.front();
 	}
 	return std::nullopt;
 }
 
-void MoveHistory::removeOldest() {
+void MoveHistory::remove_oldest() {
 	if (!history.empty()) {
 		history.pop();
 	}

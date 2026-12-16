@@ -9,9 +9,9 @@ private:
     std::queue<std::pair<int, int>> history;
 
 public:
-    void addMove(int row, int col);
-    std::optional<std::pair<int, int>> getOldest() const;
+    void add_mark(int row, int col);
+    std::optional<std::pair<int, int>> get_oldest() const;
     int size() const;
-    void removeOldest();
+    void remove_oldest();
     bool isEmpty() const;
 };
