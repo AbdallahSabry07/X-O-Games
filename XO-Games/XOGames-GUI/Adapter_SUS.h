@@ -1,10 +1,16 @@
 // =============================================================================
-// Adapter_SUS.h  -  GUI adapter for #1 SUS (3x3)      (suggested owner: Student 1)
+// Adapter_SUS.h  -  GUI adapter for #1 SUS (3x3)      (owner: Student 1)
+// Checked against SUS.cpp:
+//   board class  SUSboard   (small "b"!)        header SUS.h
+//   players      symbols '1' and '2'  (SUSboard::player_index() tests for '1'; the S/U letter is
+//                chosen per MOVE, so it is NOT the player's symbol)
+//   smart AI     SUSPlayerAI is an unfinished stub (empty functions) -> NOT hooked up.
+//                "Smart AI" in the menu silently becomes a Random player.
 // =============================================================================
 #pragma once
 #include "AdapterHelpers.h"
 
-#define SUS_READY 0     // TODO 0: change to 1 when this adapter is finished
+#define SUS_READY 1     // TODO 0: set to 1 when the CHECKLIST at the bottom of this file passes
 
 #if SUS_READY
 #include "SUS.h"
@@ -15,24 +21,28 @@ public:
     int cols() const override { return 3; }
 
     std::shared_ptr<bgf::Board<char>> make_board() const override {
-        return std::make_shared<SUSBoard>();        // TODO 1: confirm the real board class name in SUS.h
+        return std::make_shared<SUSboard>();         // DONE: the class is SUSboard, not SUSBoard
     }
 
     std::shared_ptr<bgf::Player<char>> make_player(int index, PlayerKind kind) const override {
-        // TODO 2: which symbols do the players use? Read the SUS rules and your board:
-        //         if each player keeps ONE letter ('S' for player 1, 'U' for player 2)
-        //         the two lines below are right.
-        char sym = (index == 0) ? 'S' : 'U';
-        std::string name = (index == 0) ? "Player 1 (S)" : "Player 2 (U)";
-        // TODO 3: if SUS has a smart AI class, add it as the 4th argument, like Adapter_XO.h does.
-        return build_player<char>(name, sym, kind);
+        char sym = (index == 0) ? '1' : '2';         // DONE: must be '1' / '2' like SUSConsole (NOT 'S'/'U')
+        std::string name = (index == 0) ? "Player 1" : "Player 2";
+        return build_player<char>(name, sym, kind);  // no smart AI class exists yet (see above)
     }
 
-    // TODO 4: if your SUS board lets a player CHOOSE S or U on every turn, the default click
-    //         (own symbol) is wrong and this game needs the letter picker (a later block).
+    // The human chooses S or U on every move: BoardScreen draws two buttons [S] [U] under the
+    // board. Click one, then click a cell. The default click_to_move uses the picked letter.
+    std::vector<char> picker_values() const override { return { 'S', 'U' }; }
+    std::string picker_name() const override { return "letter"; }
 };
 
 #define GUI_SUS screen_of<char, SUSAdapter>()
 #else
 #define GUI_SUS nullptr
 #endif
+
+// CHECKLIST (play each, then set SUS_READY to 1)
+//  [ ] TODO 1: open SUS.h: BLANK must be ' ' (otherwise empty cells show that character).
+//  [ ] TODO 2: Human vs Human: pick S, click a cell -> the letter appears; the pick resets each turn.
+//  [ ] TODO 3: fill the board; the pop-up must name the player with more S-U-S (or "Draw!").
+//  [ ] TODO 4: Human vs Random works. (Smart AI = Random until SUSPlayerAI is written.)

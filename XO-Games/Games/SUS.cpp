@@ -131,11 +131,11 @@
 
 // ==================
     char SUSPlayerAI::opponent_symbol() const {
-
+        return (symbol == '1') ? '2' : '1';
     }
 
     int SUSPlayerAI::minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing) const {
-
+        return 0;
     }
 
     // ==================== SUSConsole ====================

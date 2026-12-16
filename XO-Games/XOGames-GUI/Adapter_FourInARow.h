@@ -1,10 +1,18 @@
 // =============================================================================
 // Adapter_FourInARow.h  -  GUI adapter for #2 Four-in-a-row (6 x 7)   (owner: Student 1)
+// Checked against FourInARow.cpp:
+//   board class  FourInARowBoard      header FourInARow.h
+//   AI class     FourInARowMinimaxPlayer(name, symbol)
+//   symbols      'X' (first) and 'O'
+//   gravity      FourInARowBoard::update_board() IGNORES the row of the move and drops the mark
+//                to the lowest empty cell of column y itself (a full column returns false).
+//                So the DEFAULT click_to_move (Move(r, c, symbol)) is already correct: clicking
+//                ANY cell of a column drops the mark. No click_to_move override is needed.
 // =============================================================================
 #pragma once
 #include "AdapterHelpers.h"
 
-#define FOURINAROW_READY 0     // TODO 0: change to 1 when this adapter is finished
+#define FOURINAROW_READY 1     // TODO 0: set to 1 when the CHECKLIST at the bottom passes
 
 #if FOURINAROW_READY
 #include "FourInARow.h"
@@ -15,27 +23,14 @@ public:
     int cols() const override { return 7; }
 
     std::shared_ptr<bgf::Board<char>> make_board() const override {
-        return std::make_shared<FourInARowBoard>();  // TODO 1: confirm the real board class name
+        return std::make_shared<FourInARowBoard>();
     }
 
     std::shared_ptr<bgf::Player<char>> make_player(int index, PlayerKind kind) const override {
-        char sym = (index == 0) ? 'X' : 'O';         // TODO 2: confirm the symbols your board uses
+        char sym = (index == 0) ? 'X' : 'O';
         std::string name = std::string("Player ") + sym;
-        return build_player<char>(name, sym, kind);  // TODO 3: add the smart AI class as a lambda, if any
-    }
-
-    // TODO 4 (the interesting part): the player clicks ANY cell of a column, but the mark must
-    //   land on the LOWEST empty cell of that column.
-    //   a) loop `row` from rows() - 1 (bottom) up to 0
-    //   b) the first row where board.get_cell(row, c) is the blank character is the target
-    //      (what is the blank char in YOUR board? ' ' ?)
-    //   c) return bgf::Move<char>(row, c, who.get_symbol())
-    //   d) if no empty cell was found the column is full -> return std::nullopt
-    std::optional<bgf::Move<char>> click_to_move(int r, int c,
-        const bgf::Player<char>& who, const bgf::Board<char>& board) override
-    {
-        // TODO 4: write the loop described above
-        return std::nullopt;
+        return build_player<char>(name, sym, kind,
+            [=] { return std::make_shared<FourInARowMinimaxPlayer>(name, sym); });
     }
 };
 
@@ -43,3 +38,9 @@ public:
 #else
 #define GUI_FOURINAROW nullptr
 #endif
+
+// CHECKLIST
+//  [ ] TODO 1: open FourInARow.h: BLANK must be ' '.
+//  [ ] TODO 2: click the TOP cell of a column: the mark must land at the BOTTOM; click a full column: nothing happens.
+//  [ ] TODO 3: win horizontally, vertically and diagonally; then fill the board for "Draw!".
+//  [ ] TODO 4: Human vs Smart AI (the AI looks several moves ahead; the window may pause for a moment).

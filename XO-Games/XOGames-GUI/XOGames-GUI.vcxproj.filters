@@ -69,13 +69,13 @@
     <ClInclude Include="Adapters.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="BoardGame_Framework.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="BoardScreen.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="GameScreen.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Theme.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
@@ -132,5 +132,11 @@
     <ClCompile Include="..\Games\XO_Game.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="main.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="..\Games\dic.txt" />
   </ItemGroup>
 </Project>

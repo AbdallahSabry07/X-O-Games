@@ -17,13 +17,18 @@
 // WORKFLOW FOR ONE GAME (owner)
 //   1. Open your Adapter_XXX.h and follow its numbered TODOs.
 //   2. Set XXX_READY to 1.
-//   3. Build and test:  human vs human, human vs Random, human vs Smart AI,
+//   3. Enable ONE game at a time: all game headers end up in the same translation unit, so two
+//      games declaring the same global names (e.g. BLANK) would clash. Fix the clash, then enable the next.
+//   4. Build and test:  human vs human, human vs Random, human vs Smart AI,
 //      and play until a win AND a draw to see the end-of-game pop-up.
 //
 // SUGGESTED OWNERS (from the assignment)
 //   Student 1: SUS, Four-in-a-row      Student 2: 5x5, Word
 //   Student 3: Misere, Diamond         Student 4: 4x4, Pyramid
 //   Group games: Numerical, Infinity, Memory
+//
+// GAMES THAT NEED A PICKER (SUS: S/U, Word: A-Z, Numerical: 1-9) just override picker_values():
+// BoardScreen draws the buttons and the default click_to_move uses the picked value.
 // =============================================================================
 #pragma once
 #include "AdapterHelpers.h"
