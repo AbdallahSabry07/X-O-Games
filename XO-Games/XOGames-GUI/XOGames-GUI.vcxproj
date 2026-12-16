@@ -154,12 +154,12 @@
     <ClInclude Include="Adapter_SUS.h" />
     <ClInclude Include="Adapter_Word.h" />
     <ClInclude Include="Adapter_XO.h" />
-    <ClInclude Include="BoardGame_Framework.h" />
     <ClInclude Include="BoardScreen.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="GameScreen.h" />
     <ClInclude Include="Resource.h" />
     <ClInclude Include="targetver.h" />
+    <ClInclude Include="Theme.h" />
     <ClInclude Include="XOGames-GUI.h" />
   </ItemGroup>
   <ItemGroup>
@@ -183,6 +183,10 @@
     <ClCompile Include="..\Games\SUS.cpp" />
     <ClCompile Include="..\Games\word.cpp" />
     <ClCompile Include="..\Games\XO_Game.cpp" />
+    <ClCompile Include="main.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="..\Games\dic.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
