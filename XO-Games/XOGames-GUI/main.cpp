@@ -4,6 +4,14 @@
 // The application shell: ONE window that swaps between the MENU screen ("TIC-TAC-TOE GAME HUB")
 // and a GAME screen. All colours / fonts / drawing live in Theme.h.
 //
+// WHAT CHANGED
+//   * The window is RESIZABLE and can be maximised. On every WM_SIZE we compute a scale factor
+//     (current client size / design size), hand it to theme::set_scale(), and re-place all the
+//     controls (LayoutMenu for the menu, GameScreen::on_resize for a game).
+//   * DPI AWARE: without this Windows renders the app at 96 dpi and stretches the bitmap on
+//     125% / 150% screens, which is what made everything look blurry.
+//   * GDI+ is started once in WinMain (Theme.h uses it for smooth, anti-aliased shapes).
+//
 //   * The menu lists all games; two buttons choose Human / Random / Smart AI for each side
 //     (click a button to cycle through the three kinds).
 //   * "START GAME" (or a double-click on a game) builds a screen for the chosen game (see g_games).
@@ -14,12 +22,15 @@
 //             Adapters.h, Adapter_*.h (one per game), BoardGame_Framework.h,
 //             and every game's .h AND .cpp (SUS.cpp, FourInARow.cpp, ... word.cpp ...)
 //   Exclude:  the console main.cpp and XO-Windows.cpp (the sample GUI): only ONE WinMain/main allowed.
-//   Run from: the project folder (or put dic.txt and PixelFont.ttf next to the .exe).
+//   Run from: the project folder (or put dic.txt and Silkscreen-Regular.ttf next to the .exe).
+//   GDI+ needs no setup: Theme.h links gdiplus.lib with a #pragma.
 // =============================================================================
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include <algorithm>
+#include <cmath>
 #include <memory>
 #include <string>
 #include <vector>
@@ -30,7 +41,7 @@
 // Control ids used on the MENU screen (cell ids start at 100, Back is 10, Exit is 24)
 enum { ID_LIST = 20, ID_P1 = 21, ID_P2 = 22, ID_START = 23, ID_EXIT = 24 };
 
-constexpr int ITEM_H = 34;      // height of one row of the game list
+constexpr int ITEM_H = 34;      // DESIGN height of one row of the game list
 
 // One row of the game list: the name shown + how to build its screen.
 struct GameEntry { const char* name; ScreenFactory create; };
@@ -59,10 +70,47 @@ std::vector<GameEntry> g_games = {
 
 std::unique_ptr<GameScreen> g_screen;     // the game currently on screen (null while on the menu)
 std::string g_title;                      // name of that game (painted above the board)
-HWND g_menuList, g_p1Btn, g_p2Btn;        // menu controls we need later
+HWND g_menuList = nullptr, g_p1Btn = nullptr, g_p2Btn = nullptr, g_startBtn = nullptr, g_exitBtn = nullptr;
 PlayerKind g_kind1 = PlayerKind::HUMAN;   // the player types picked on the menu (kept when you come back)
 PlayerKind g_kind2 = PlayerKind::HUMAN;
 int g_lastGame = 0;                       // the game that was selected last
+int g_rowH = ITEM_H;                      // current pixel height of one list row (changes when resizing)
+
+// ---------- DPI helpers (loaded dynamically so old Windows / old SDKs still build) ----------
+
+// Must run BEFORE any window is created.
+void EnableDpiAwareness() {
+    HMODULE u = GetModuleHandleA("user32.dll");
+    using SetCtxFn = BOOL(WINAPI*)(HANDLE);
+    auto setCtx = (SetCtxFn)GetProcAddress(u, "SetProcessDpiAwarenessContext");
+    if (setCtx) {
+        if (setCtx((HANDLE)(INT_PTR)-4)) return;      // PER_MONITOR_AWARE_V2 (Windows 10 1703+)
+        if (setCtx((HANDLE)(INT_PTR)-3)) return;      // PER_MONITOR_AWARE
+    }
+    SetProcessDPIAware();                             // older Windows: system DPI aware
+}
+
+UINT DpiOf(HWND hwnd) {
+    using GetDpiFn = UINT(WINAPI*)(HWND);
+    static GetDpiFn f = (GetDpiFn)GetProcAddress(GetModuleHandleA("user32.dll"), "GetDpiForWindow");
+    UINT dpi = (f && hwnd) ? f(hwnd) : 0;
+    if (dpi == 0) {
+        HDC dc = GetDC(nullptr);
+        dpi = (UINT)GetDeviceCaps(dc, LOGPIXELSX);
+        ReleaseDC(nullptr, dc);
+    }
+    return dpi ? dpi : 96;
+}
+
+// Convert a wanted CLIENT rectangle into the full window rectangle (title bar + borders), DPI-correct.
+void AdjustForWindow(HWND hwnd, RECT& r) {
+    const DWORD style = (DWORD)GetWindowLongA(hwnd, GWL_STYLE);
+    const DWORD ex = (DWORD)GetWindowLongA(hwnd, GWL_EXSTYLE);
+    using AdjFn = BOOL(WINAPI*)(LPRECT, DWORD, BOOL, DWORD, UINT);
+    static AdjFn f = (AdjFn)GetProcAddress(GetModuleHandleA("user32.dll"), "AdjustWindowRectExForDpi");
+    if (f) f(&r, style, FALSE, ex, DpiOf(hwnd));
+    else   AdjustWindowRectEx(&r, style, FALSE, ex);
+}
 
 // ---------- helpers ----------
 
@@ -85,53 +133,97 @@ BOOL CALLBACK DestroyChild(HWND child, LPARAM) {
 // Remove everything currently on screen (menu OR game).
 void ClearScreen(HWND hwnd) {
     EnumChildWindows(hwnd, DestroyChild, 0);   // destroy every button / label / list FIRST ...
+    g_menuList = g_p1Btn = g_p2Btn = g_startBtn = g_exitBtn = nullptr;
     g_screen.reset();                          // ... then delete the game screen (its destructor stops timers)
 }
 
-// Resize the window so the CLIENT area (inside the borders) is w x h pixels.
-void ResizeClient(HWND hwnd, int w, int h) {
-    RECT r = { 0, 0, w, h };
-    AdjustWindowRect(&r, (DWORD)GetWindowLongA(hwnd, GWL_STYLE), FALSE);   // add title bar + borders
-    SetWindowPos(hwnd, nullptr, 0, 0, r.right - r.left, r.bottom - r.top,
-        SWP_NOMOVE | SWP_NOZORDER);
+// DESIGN height of the menu (scale 1.0): banner + list + two rows of buttons.
+int MenuDesignHeight() {
+    return theme::D_HUB_PANEL_T + 14 + (int)g_games.size() * ITEM_H + 12 + 36 + 8 + 40 + 14 + theme::D_PANEL_L;
 }
 
-// Height of the menu window: banner + list + two rows of buttons.
-int MenuHeight() {
-    return theme::HUB_PANEL_T + 14 + (int)g_games.size() * ITEM_H + 12 + 36 + 8 + 40 + 14 + theme::PANEL_L;
+// The design size of whatever is on screen right now (the reference for the scale factor).
+void RefSize(int& w, int& h) {
+    if (g_screen) { w = g_screen->client_width(); h = g_screen->client_height(); }
+    else { w = theme::UI_W;               h = MenuDesignHeight(); }
+}
+
+// Scale = how much bigger/smaller the window is than the design size (limited by the tighter side).
+void UpdateScale(HWND hwnd) {
+    RECT rc;
+    GetClientRect(hwnd, &rc);
+    if (rc.right <= 0 || rc.bottom <= 0) return;           // minimised
+    int rw, rh;
+    RefSize(rw, rh);
+    theme::set_scale(std::min((double)rc.right / rw, (double)rc.bottom / rh));
+}
+
+// Make the CLIENT area the design size of the current screen at the monitor's DPI.
+// (A maximised window is left alone: the layout simply adapts to it.)
+void ResizeClient(HWND hwnd) {
+    if (IsZoomed(hwnd)) return;
+    int rw, rh;
+    RefSize(rw, rh);
+    const double s = DpiOf(hwnd) / 96.0;
+    RECT r = { 0, 0, (int)std::lround(rw * s), (int)std::lround(rh * s) };
+    AdjustForWindow(hwnd, r);
+    SetWindowPos(hwnd, nullptr, 0, 0, r.right - r.left, r.bottom - r.top,
+        SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
 }
 
 // ---------- the two screens ----------
 
+// Place the menu controls for the current window size. The list takes all the free height.
+void LayoutMenu(HWND hwnd) {
+    if (!g_menuList || !IsWindow(g_menuList)) return;      // menu not built (yet)
+    RECT rc;
+    GetClientRect(hwnd, &rc);
+    const int W = rc.right, H = rc.bottom;
+    const int n = (int)g_games.size();
+
+    const int x = theme::content_l();
+    const int w = std::max(10, W - 2 * x);
+    const int half = (w - theme::S(8)) / 2;
+    const int h2 = theme::S(40), h1 = theme::S(36), gap = theme::S(8);
+
+    const int y2 = H - theme::panel_l() - theme::S(14) - h2;     // EXIT / START row sits at the bottom
+    const int y1 = y2 - gap - h1;                                 // player pickers above it
+    const int top = theme::hub_panel_t() + theme::S(14);
+
+    g_rowH = std::max(theme::S(14), (y1 - theme::S(12) - top) / n);   // rows share the free height
+    const int listH = g_rowH * n;                                      // exact: no blank strip at the bottom
+
+    SetWindowPos(g_menuList, nullptr, x, top, w, listH, SWP_NOZORDER | SWP_NOACTIVATE);
+    SendMessageA(g_menuList, LB_SETITEMHEIGHT, 0, g_rowH);
+    InvalidateRect(g_menuList, nullptr, FALSE);
+
+    SetWindowPos(g_p1Btn, nullptr, x, y1, half, h1, SWP_NOZORDER | SWP_NOACTIVATE);
+    SetWindowPos(g_p2Btn, nullptr, x + half + theme::S(8), y1, half, h1, SWP_NOZORDER | SWP_NOACTIVATE);
+    SetWindowPos(g_startBtn, nullptr, x, y2, half, h2, SWP_NOZORDER | SWP_NOACTIVATE);
+    SetWindowPos(g_exitBtn, nullptr, x + half + theme::S(8), y2, half, h2, SWP_NOZORDER | SWP_NOACTIVATE);
+}
+
 void ShowMenu(HWND hwnd) {
     ClearScreen(hwnd);
     g_title.clear();
-    ResizeClient(hwnd, theme::UI_W, MenuHeight());
+    ResizeClient(hwnd);                                    // window = menu design size (x DPI)
+    UpdateScale(hwnd);
 
-    const int x = theme::CONTENT_L;
-    const int w = theme::UI_W - 2 * x;
-    const int n = (int)g_games.size();
-    int y = theme::HUB_PANEL_T + 14;
-
-    // The game list: OWNER-DRAWN (we paint each row, see DrawGameItem), exact height = n rows.
+    // The game list: OWNER-DRAWN (we paint each row, see DrawGameItem). Real size is set in LayoutMenu.
     g_menuList = CreateWindowA("LISTBOX", "",
         WS_VISIBLE | WS_CHILD | LBS_NOTIFY | LBS_OWNERDRAWFIXED | LBS_HASSTRINGS | LBS_NOINTEGRALHEIGHT,
-        x, y, w, n * ITEM_H, hwnd, (HMENU)ID_LIST, nullptr, nullptr);
+        0, 0, 10, 10, hwnd, (HMENU)ID_LIST, nullptr, nullptr);
     for (const auto& g : g_games)
         SendMessageA(g_menuList, LB_ADDSTRING, 0, (LPARAM)g.name);
-    SendMessageA(g_menuList, LB_SETITEMHEIGHT, 0, ITEM_H);
     SendMessageA(g_menuList, LB_SETCURSEL, g_lastGame, 0);
-    y += n * ITEM_H + 12;
 
     // Player pickers: a button that cycles Human -> Random -> Smart AI
-    const int half = (w - 8) / 2;
-    g_p1Btn = theme::button(hwnd, PlayerLabel(1, g_kind1).c_str(), x, y, half, 36, ID_P1);
-    g_p2Btn = theme::button(hwnd, PlayerLabel(2, g_kind2).c_str(), x + half + 8, y, half, 36, ID_P2);
-    y += 36 + 8;
+    g_p1Btn = theme::button(hwnd, PlayerLabel(1, g_kind1).c_str(), 0, 0, 10, 10, ID_P1);
+    g_p2Btn = theme::button(hwnd, PlayerLabel(2, g_kind2).c_str(), 0, 0, 10, 10, ID_P2);
+    g_startBtn = theme::button(hwnd, "START GAME", 0, 0, 10, 10, ID_START);
+    g_exitBtn = theme::button(hwnd, "EXIT", 0, 0, 10, 10, ID_EXIT);
 
-    theme::button(hwnd, "START GAME", x, y, half, 40, ID_START);
-    theme::button(hwnd, "EXIT", x + half + 8, y, half, 40, ID_EXIT);
-
+    LayoutMenu(hwnd);
     InvalidateRect(hwnd, nullptr, FALSE);                  // repaint the background for the menu
 }
 
@@ -154,8 +246,9 @@ void StartSelected(HWND hwnd) {
     ClearScreen(hwnd);                                     // 2. remove the menu
     g_screen = std::move(screen);                          // 3. keep it alive
     g_title = g_games[idx].name;                           //    (the title is painted by WM_PAINT)
-    ResizeClient(hwnd, g_screen->client_width(), g_screen->client_height());   // 4. fit the window
-    g_screen->create(hwnd);                                // 5. let it add its buttons
+    ResizeClient(hwnd);                                    // 4. fit the window (design size x DPI)
+    UpdateScale(hwnd);                                     //    scale for the new screen
+    g_screen->create(hwnd);                                // 5. let it add and place its buttons
     InvalidateRect(hwnd, nullptr, FALSE);                  // 6. repaint the background for the game
 }
 
@@ -165,18 +258,23 @@ void DrawGameItem(const DRAWITEMSTRUCT* d) {
     const GameEntry& g = g_games[d->itemID];
     const bool sel = (d->itemState & ODS_SELECTED) != 0;
 
-    RECT r = d->rcItem;
-    theme::fill(d->hDC, r, theme::PANEL);
-    if (sel) {                                             // the selected game: orange bar
+    const int w = std::max(1, (int)(d->rcItem.right - d->rcItem.left));
+    const int h = std::max(1, (int)(d->rcItem.bottom - d->rcItem.top));
+    theme::Buffer buf(d->hDC, d->rcItem);                  // off-screen: no flicker
+    HDC dc = buf.dc;
+
+    RECT r = { 0, 0, w, h };
+    theme::fill(dc, r, theme::PANEL);
+    if (sel) {                                             // the selected game: smooth orange bar
         RECT s = r;
-        InflateRect(&s, -2, -2);
-        theme::round_rect(d->hDC, s, 12, theme::ORANGE, theme::ORANGE, 0);
+        InflateRect(&s, -theme::S(2), -theme::S(2));
+        theme::round_rect(dc, s, theme::S(12), theme::ORANGE, theme::ORANGE, 0);
     }
     COLORREF col = sel ? theme::PANEL : (g.create ? theme::ORANGE : theme::DIM);   // dim = "coming soon"
     std::string label = std::to_string(d->itemID + 1) + ". " + theme::up(g.name);
     RECT t = r;
-    t.left += 12;
-    theme::text_out(d->hDC, t, label, 14, col, DT_LEFT);
+    t.left += theme::S(12);
+    theme::text_out(dc, t, label, theme::S(14), col, DT_LEFT);
 }
 
 // ---------- window procedure: Windows calls this for every event ----------
@@ -190,6 +288,34 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     case WM_ERASEBKGND:                                    // WM_PAINT paints everything (no flicker)
         return 1;
 
+    case WM_GETMINMAXINFO: {                               // smallest size the user may drag to
+        auto* m = (MINMAXINFO*)lParam;
+        int rw, rh;
+        RefSize(rw, rh);
+        const double s = DpiOf(hwnd) / 96.0 * 0.6;         // 60% of the design size
+        RECT r = { 0, 0, (int)(rw * s), (int)(rh * s) };
+        AdjustForWindow(hwnd, r);
+        m->ptMinTrackSize.x = r.right - r.left;
+        m->ptMinTrackSize.y = r.bottom - r.top;
+        return 0;
+    }
+
+    case WM_SIZE:                                          // the window got bigger / smaller / maximised
+        if (wParam != SIZE_MINIMIZED) {
+            UpdateScale(hwnd);                             // 1. new scale factor
+            if (g_screen) g_screen->on_resize();           // 2. re-place the game controls ...
+            else          LayoutMenu(hwnd);                //    ... or the menu controls
+            InvalidateRect(hwnd, nullptr, FALSE);          // 3. repaint the background
+        }
+        return 0;
+
+    case WM_DPICHANGED: {                                  // dragged to a monitor with another DPI
+        const RECT* r = (const RECT*)lParam;               // Windows' suggested new window rectangle
+        SetWindowPos(hwnd, nullptr, r->left, r->top, r->right - r->left, r->bottom - r->top,
+            SWP_NOZORDER | SWP_NOACTIVATE);                // -> WM_SIZE -> everything re-scales
+        return 0;
+    }
+
     case WM_PAINT: {
         PAINTSTRUCT ps;
         HDC dc = BeginPaint(hwnd, &ps);
@@ -202,7 +328,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 
     case WM_MEASUREITEM: {                                 // row height of the owner-drawn list
         auto* m = (MEASUREITEMSTRUCT*)lParam;
-        if (m->CtlType == ODT_LISTBOX) { m->itemHeight = ITEM_H; return TRUE; }
+        if (m->CtlType == ODT_LISTBOX) { m->itemHeight = (UINT)g_rowH; return TRUE; }
         break;
     }
 
@@ -239,7 +365,14 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 }
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int nCmdShow) {
+    EnableDpiAwareness();                                  // first: before any window exists
+
+    Gdiplus::GdiplusStartupInput gdiplusInput;             // smooth shapes (Theme.h)
+    ULONG_PTR gdiplusToken = 0;
+    Gdiplus::GdiplusStartup(&gdiplusToken, &gdiplusInput, nullptr);
+
     WNDCLASSA wc = {};
+    wc.style = CS_HREDRAW | CS_VREDRAW;                    // repaint the whole window when it is resized
     wc.lpfnWndProc = WindowProc;
     wc.hInstance = hInstance;
     wc.lpszClassName = "BoardGameSuite";
@@ -247,8 +380,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int nCmdShow) {
     wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
     RegisterClassA(&wc);
 
+    // WS_OVERLAPPEDWINDOW = resizable border + maximise button. The real size is set by ShowMenu().
     HWND hwnd = CreateWindowA("BoardGameSuite", "Tic-Tac-Toe Game Hub",
-        (WS_OVERLAPPEDWINDOW & ~WS_THICKFRAME & ~WS_MAXIMIZEBOX) | WS_CLIPCHILDREN,   // fixed size, children not overpainted
+        WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN,
         CW_USEDEFAULT, CW_USEDEFAULT, 600, 820,
         nullptr, nullptr, hInstance, nullptr);
 
@@ -259,5 +393,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int nCmdShow) {
         TranslateMessage(&msg);
         DispatchMessageA(&msg);
     }
+
+    Gdiplus::GdiplusShutdown(gdiplusToken);                // after every GDI+ object is gone
     return 0;
 }

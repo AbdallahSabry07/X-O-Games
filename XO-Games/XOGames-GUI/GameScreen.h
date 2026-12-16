@@ -10,9 +10,17 @@
 //   window cannot hold "a game screen of type T" directly.
 //   Solution: the main window only knows this NON-template base class.
 //   The template class BoardScreen<T> (BoardScreen.h) inherits from it.
+//
+// CHANGED FOR RESIZING
+//   client_width()/client_height() now mean the DESIGN size (at 100% scale). They are the
+//   size the window opens at and the reference the main window scales from.
+//   on_resize() is new: the main window calls it whenever the window size changes, and the
+//   screen moves/resizes all of its controls to fit.
 // =============================================================================
 #pragma once
+#ifndef NOMINMAX
 #define NOMINMAX            // stop windows.h from defining min/max macros (they break std::max)
+#endif
 #include <windows.h>
 #include <functional>
 #include <memory>
@@ -28,7 +36,7 @@ struct GameSetup {
 };
 
 // Ids / constants shared by the main window and the game screens.
-constexpr int       ID_BACK  = 10;   // the "Back to menu" button (handled by the main window)
+constexpr int       ID_BACK = 10;   // the "Back to menu" button (handled by the main window)
 constexpr UINT_PTR  TIMER_AI = 1;    // id of the timer that triggers computer moves
 
 // The base class every screen implements.
@@ -36,9 +44,10 @@ class GameScreen {
 public:
     virtual ~GameScreen() = default;
 
-    virtual int  client_width()  const = 0;   // size of the window area this screen needs
+    virtual int  client_width()  const = 0;   // DESIGN size (96 dpi, scale 1.0) this screen is made for
     virtual int  client_height() const = 0;
     virtual void create(HWND parent) = 0;     // build this screen's buttons / labels
+    virtual void on_resize() = 0;             // NEW: the window size changed -> re-place every control
     virtual void on_command(int id) = 0;      // a button was clicked (id = control id)
     virtual void on_timer() = 0;              // the timer ticked (used for computer turns)
 };

@@ -12,6 +12,12 @@
 //                       runs computer turns on a timer, refreshes the display.
 //                       (colours / fonts / drawing of the buttons live in Theme.h)
 //
+// RESIZING (new)
+//   The screen no longer has fixed pixel positions. layout() reads the current window size and
+//   places everything: the cell size is the biggest that fits the free space, the board is
+//   centred, the picker and the status line sit right under it. on_resize() simply calls layout().
+//   client_width()/client_height() are only the DESIGN size (the size the window opens at).
+//
 // FLOW OF ONE TURN
 //   human clicks a cell -> on_command() -> adapter->click_to_move() -> engine->submit_move()
 //   -> refresh() -> if the next player is a computer, start a timer
@@ -41,7 +47,7 @@ constexpr int ID_CELL_BASE = 100;   // cell buttons get ids 100, 101, 102, ... =
 constexpr int ID_PICK_BASE = 500;   // picker buttons get ids 500, 501, ... (never overlaps the cell ids)
 
 // =============================================================================
-// GameAdapter<T> : what a game must tell the GUI
+// GameAdapter<T> : what a game must tell the GUI   (UNCHANGED)
 // =============================================================================
 template <typename T>
 class GameAdapter {
@@ -128,7 +134,7 @@ protected:
 
 // =============================================================================
 // BoardScreen<T> : the generic game screen
-// Layout (see Theme.h for the constants):   BACK button (top left)
+// Layout (see Theme.h for the metrics):     BACK button (top left)
 //                                           game name (painted by the main window)
 //                                           the board  (white tiles on dark cells)
 //                                           [picker buttons, only for SUS / Word / Numerical]
@@ -137,12 +143,13 @@ protected:
 template <typename T>
 class BoardScreen : public GameScreen {
 private:
-    // ---- layout constants (pixels) ----
-    static constexpr int  CELL_LINE = 2;     // width of the white grid lines (neighbouring cells overlap by this)
-    static constexpr int  GAP = 5;           // space between picker buttons
-    static constexpr int  STATUS_H = 44;     // status line height (two text lines fit)
-    static constexpr int  PICK_H = 34;       // height of a picker button
-    static constexpr int  PICK_PER_ROW = 9;  // picker buttons per row (A-Z -> 3 rows)
+    // ---- DESIGN-size constants (96 dpi, scale 1.0). Real pixels = theme::S(design value) ----
+    static constexpr int  D_GAP = 5;          // space between picker buttons
+    static constexpr int  D_STATUS_H = 44;    // status line height (two text lines fit)
+    static constexpr int  D_PICK_H = 34;      // height of a picker button
+    static constexpr int  D_PICK_W = 60;      // widest a picker button gets
+    static constexpr int  D_LINE = 2;         // white grid line width
+    static constexpr int  PICK_PER_ROW = 9;   // picker buttons per row (A-Z -> 3 rows)
 
     // Delay before a computer moves. Windows clamps tiny timers to ~10 ms, so this
     // is effectively "instant" but still lets each move be painted.
@@ -154,33 +161,86 @@ private:
     GameSetup                            setup;     // who plays each side
     std::unique_ptr<bgf::GameEngine<T>>  engine;    // the framework's turn manager
     HWND   parent = nullptr;                        // the main window
+    HWND   back_btn = nullptr;                      // the BACK button
     HWND   status = nullptr;                        // the status line at the bottom
     std::vector<HWND> cells;                        // rows*cols handles; nullptr where there is a hole
     std::vector<HWND> pick_btns;                    // picker buttons (empty when the game has no picker)
     std::vector<T>    pick_vals;                    // the value behind each picker button
     bool   announced = false;                       // so the "Game Over" pop-up shows only once
 
-    // Bigger cells on smaller boards: 3x3 -> 120px, up to 5x5 -> 80px, larger -> 66px.
-    int cell_size() const {
+    // ---- design size (used for the opening window size and as the scale reference) ----
+    // Bigger cells on smaller boards: 3x3 -> 120, up to 5x5 -> 80, larger -> 66.
+    int design_cell() const {
         int n = std::max(adapter->rows(), adapter->cols());
         return (n <= 3) ? 120 : (n <= 5) ? 80 : 66;
     }
-    int step() const { return cell_size() - CELL_LINE; }          // distance between two cells
-    int board_w() const { return adapter->cols() * step() + CELL_LINE; }
-    int board_h() const { return adapter->rows() * step() + CELL_LINE; }
-    int board_x() const { return (client_width() - board_w()) / 2; }   // the board is centred
-
-    // Picker (S/U, A-Z, 1-9) sits under the board; block = its height (0 when there is none).
-    int picker_y() const { return theme::GAME_BOARD_TOP + board_h() + 14; }
-    int picker_block_h() const {
+    int design_board_w() const { return adapter->cols() * (design_cell() - D_LINE) + D_LINE; }
+    int design_board_h() const { return adapter->rows() * (design_cell() - D_LINE) + D_LINE; }
+    int design_picker_h() const {
         int n = (int)adapter->picker_values().size();
         if (n == 0) return 0;
         int prow = (n + PICK_PER_ROW - 1) / PICK_PER_ROW;
-        return prow * (PICK_H + GAP) - GAP;
+        return prow * (D_PICK_H + D_GAP) - D_GAP;
     }
-    int status_y() const {
-        int pb = picker_block_h();
-        return picker_y() + (pb ? pb + 10 : 0);
+
+    static void place(HWND h, int x, int y, int w, int hh) {
+        if (h) SetWindowPos(h, nullptr, x, y, w, hh, SWP_NOZORDER | SWP_NOACTIVATE);
+    }
+
+    // Place every control for the CURRENT window size (theme::scale() is already up to date).
+    void layout() {
+        if (!engine || !parent) return;
+        RECT rc;
+        GetClientRect(parent, &rc);
+        const int W = rc.right, H = rc.bottom;
+        const int R = adapter->rows(), C = adapter->cols();
+        const int line = theme::line();
+        const int gap = theme::S(D_GAP), pickH = theme::S(D_PICK_H), statusH = theme::S(D_STATUS_H);
+
+        const int n = (int)pick_vals.size();
+        const int prow = n ? (n + PICK_PER_ROW - 1) / PICK_PER_ROW : 0;
+        const int pickBlock = prow ? prow * (pickH + gap) - gap : 0;
+
+        const int sideM = theme::content_l();
+        const int top = theme::game_board_top();
+        const int bottomM = theme::S(14) + theme::panel_l();
+        const int below = theme::S(14) + (pickBlock ? pickBlock + theme::S(10) : 0) + statusH;  // under the board
+
+        // 1. the biggest square cell that fits the free space
+        const int availW = std::max(1, W - 2 * sideM);
+        const int availH = std::max(1, H - top - bottomM - below);
+        const int cw = (availW - line) / C + line;
+        const int ch = (availH - line) / R + line;
+        const int size = std::max(theme::S(20), std::min(cw, ch));
+        const int stp = size - line;                         // distance between two cells (they overlap by `line`)
+        const int bw = C * stp + line, bh = R * stp + line;
+
+        // 2. board + picker + status are one block, centred in the free area
+        const int bx = (W - bw) / 2;
+        const int groupH = bh + below;
+        const int by = top + std::max(0, (H - top - bottomM - groupH) / 2);
+
+        place(back_btn, sideM, theme::back_y(), theme::back_w(), theme::back_h());
+
+        for (int r = 0; r < R; ++r)
+            for (int c = 0; c < C; ++c)
+                place(cells[r * C + c], bx + c * stp, by + r * stp, size, size);
+
+        // 3. picker rows, each row centred under the board
+        const int pickY = by + bh + theme::S(14);
+        if (n > 0) {
+            const int per_row = std::min(n, PICK_PER_ROW);
+            const int pw = std::max(theme::S(16), std::min(theme::S(D_PICK_W), (bw - (per_row - 1) * gap) / per_row));
+            for (int i = 0; i < n; ++i) {
+                const int row = i / PICK_PER_ROW, col = i % PICK_PER_ROW;
+                const int in_row = std::min(PICK_PER_ROW, n - row * PICK_PER_ROW);
+                const int row_w = in_row * pw + (in_row - 1) * gap;
+                place(pick_btns[i], bx + (bw - row_w) / 2 + col * (pw + gap), pickY + row * (pickH + gap), pw, pickH);
+            }
+        }
+
+        // 4. status line
+        place(status, sideM, pickY + (pickBlock ? pickBlock + theme::S(10) : 0), availW, statusH);
     }
 
     void set_status(const std::string& s) {
@@ -264,11 +324,17 @@ public:
         if (parent) KillTimer(parent, TIMER_AI);    // never leave a timer running for a dead screen
     }
 
-    // Window size this screen needs (the main window resizes itself to this).
-    int client_width()  const override { return std::max(theme::UI_W, board_w() + 2 * theme::CONTENT_L); }
-    int client_height() const override { return status_y() + STATUS_H + 14 + theme::PANEL_L; }
+    // DESIGN size of this screen (the window opens at this size x the DPI scale).
+    int client_width()  const override {
+        return std::max(theme::UI_W, design_board_w() + 2 * theme::D_CONTENT_L);
+    }
+    int client_height() const override {
+        const int pb = design_picker_h();
+        return theme::D_GAME_BOARD_TOP + design_board_h() + 14 + (pb ? pb + 10 : 0)
+            + D_STATUS_H + 14 + theme::D_PANEL_L;
+    }
 
-    // Build everything: engine, grid, picker, BACK button, status line.
+    // Build everything: engine, grid, picker, BACK button, status line. layout() places them.
     void create(HWND p) override {
         parent = p;
 
@@ -281,47 +347,37 @@ public:
         };
         engine = std::make_unique<bgf::GameEngine<T>>(board, players, nullptr);
 
-        // 2. BACK button (top left of the panel). The main window handles ID_BACK.
-        theme::button(parent, "BACK", theme::CONTENT_L, theme::BACK_Y, theme::BACK_W, theme::BACK_H, ID_BACK);
+        // 2. BACK button. The main window handles ID_BACK.
+        back_btn = theme::button(parent, "BACK", 0, 0, 10, 10, ID_BACK);
 
         // 3. The button grid. Cell (r, c) gets id = ID_CELL_BASE + r * cols + c.
-        const int size = cell_size();
         cells.assign(adapter->rows() * adapter->cols(), nullptr);
         for (int r = 0; r < adapter->rows(); ++r)
             for (int c = 0; c < adapter->cols(); ++c) {
                 if (!adapter->cell_exists(r, c)) continue;          // leave holes empty
                 int id = ID_CELL_BASE + r * adapter->cols() + c;
-                cells[r * adapter->cols() + c] = theme::button(parent, " ",
-                    board_x() + c * step(), theme::GAME_BOARD_TOP + r * step(), size, size,
+                cells[r * adapter->cols() + c] = theme::button(parent, " ", 0, 0, 10, 10,
                     id, theme::Kind::Cell);
             }
 
-        // 4. The value picker (only for games that override picker_values()): centred rows
-        //    of buttons under the board, PICK_PER_ROW per row.
+        // 4. The value picker (only for games that override picker_values())
         pick_vals = adapter->picker_values();
-        const int n = (int)pick_vals.size();
-        if (n > 0) {
-            int per_row = std::min(n, PICK_PER_ROW);
-            int pw = std::min(60, (board_w() - (per_row - 1) * GAP) / per_row);   // button width
-            for (int i = 0; i < n; ++i) {
-                int row = i / PICK_PER_ROW, col = i % PICK_PER_ROW;
-                int in_row = std::min(PICK_PER_ROW, n - row * PICK_PER_ROW);       // buttons on this row
-                int row_w = in_row * pw + (in_row - 1) * GAP;
-                int x = board_x() + (board_w() - row_w) / 2 + col * (pw + GAP);    // centre the row
-                int y = picker_y() + row * (PICK_H + GAP);
-                std::string t = adapter->picker_text(pick_vals[i]);
-                pick_btns.push_back(theme::button(parent, t.c_str(), x, y, pw, PICK_H,
-                    ID_PICK_BASE + i, theme::Kind::Pick));
-            }
+        for (int i = 0; i < (int)pick_vals.size(); ++i) {
+            std::string t = adapter->picker_text(pick_vals[i]);
+            pick_btns.push_back(theme::button(parent, t.c_str(), 0, 0, 10, 10,
+                ID_PICK_BASE + i, theme::Kind::Pick));
         }
 
         // 5. Status line under the board / picker
-        status = theme::status_label(parent, theme::CONTENT_L, status_y(),
-            client_width() - 2 * theme::CONTENT_L, STATUS_H);
+        status = theme::status_label(parent, 0, 0, 10, 10);
 
+        layout();              // put everything where it belongs for the current window size
         refresh();             // show the empty board + "Turn: ..."
         schedule_computer();   // if a computer plays first, start its turn
     }
+
+    // The window was resized: re-place every control.
+    void on_resize() override { layout(); }
 
     // A button was clicked.
     void on_command(int id) override {
