@@ -4,6 +4,7 @@
 #include "MemoryBoard.h"
 #include "MemoryUI.h"
 #include "FiveByFiveTTT.h"
+#include "FourxFourTTT.h"
 #include "diamond.h"
 #include "FourInARow.h"
 #include "misere.h"
@@ -13,6 +14,7 @@
 #include "XO_Game.h"
 #include "SUS.h"
 #include "FourInARow.h"
+#include "InfinityBoard.h"
 #include <iostream>
 
 
@@ -68,11 +70,11 @@ void play_word() {
 }
 
 void play_4x4TTT() {
-	//auto ui = std::make_shared<>();
-	//auto board = std::make_shared<>();
-	//auto players = ui->setup_players();
-	//bgf::GameEngine<char> game(board, players, ui);
-	//game.run();
+	auto ui = std::make_shared<FourxFourTTTUI>();
+	auto board = std::make_shared<FourxFourTTTBoard>();
+	auto players = ui->setup_players();
+	bgf::GameEngine<char> game(board, players, ui);
+	game.run();
 }
 
 void play_5x5TTT() {
@@ -102,19 +104,19 @@ void play_four_in_a_row() {
 }
 
 void play_pyramid() {
-	//auto ui = std::make_shared<>();
-	//auto board = std::make_shared<>();
-	//auto players = ui->setup_players();
-	//bgf::GameEngine<char> game(board, players, ui);
-	//game.run();
+	auto ui = std::make_shared<PyramidUI>();
+	auto board = std::make_shared<PyramidBoard>();
+	auto players = ui->setup_players();
+	bgf::GameEngine<char> game(board, players, ui);
+	game.run();
 }
 
 void play_infinity_xo() {
-// auto ui = std::make_shared<>();
-//auto board = std::make_shared<>();
-//auto players = ui->setup_players();
-//bgf::GameEngine<char> game(board, players, ui);
-//game.run();
+    auto ui = std::make_shared<InfinityUI>();
+    auto board = std::make_shared<InfinityBoard>();
+    auto players = ui->setup_players();
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
 }
 
 int main() {
@@ -144,6 +146,7 @@ int main() {
 			<< "------------------------------\n"
 			<< "11. Four-in-a-row (6x7)\n"
 			<< "12. Pyramid Tic-Tac-Toe\n"
+			<< "13. Infinity Tic-Tac-Toe\n"
 			<< "------------------------------\n"
             << "0. Exit\n"
 			<< "------------------------------\n"
@@ -194,6 +197,9 @@ int main() {
 			break;
 		case 12:
 			play_pyramid();
+			break;
+		case 13:
+			play_infinity_xo();
 			break;
         default:
             std::cout << "Invalid choice. Try again.\n";
