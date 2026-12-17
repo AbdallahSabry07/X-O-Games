@@ -12,8 +12,6 @@
 #include "SUS.h"
 #include "word.h"
 #include "XO_Game.h"
-#include "SUS.h"
-#include "FourInARow.h"
 #include "InfinityBoard.h"
 #include <iostream>
 

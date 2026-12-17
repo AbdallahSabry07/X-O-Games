@@ -50,6 +50,10 @@ public:
     virtual void on_resize() = 0;             // NEW: the window size changed -> re-place every control
     virtual void on_command(int id) = 0;      // a button was clicked (id = control id)
     virtual void on_timer() = 0;              // the timer ticked (used for computer turns)
+
+    // OPTIONAL: draw decorations on the window background, BEHIND the buttons
+    // (e.g. the white diamond outline). Called by the main window from WM_PAINT.
+    virtual void paint_overlay(HDC dc) { (void)dc; }
 };
 
 // A menu entry is a function that builds a screen from the chosen setup.

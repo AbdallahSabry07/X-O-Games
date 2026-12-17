@@ -37,6 +37,7 @@
 #include "BoardGame_Framework.h"
 #include <algorithm>
 #include <array>
+#include <cstdlib>
 #include <optional>
 #include <string>
 #include <type_traits>
@@ -168,6 +169,23 @@ private:
     std::vector<T>    pick_vals;                    // the value behind each picker button
     bool   announced = false;                       // so the "Game Over" pop-up shows only once
 
+    // White diamond outline behind the board (only for diamond-shaped boards, see is_diamond()).
+    // layout() fills these in; paint_overlay() draws from them.
+    bool   outline_on = false;
+    int    outline_cx = 0, outline_cy = 0, outline_half = 0;
+
+    // A diamond board: square, odd size, and a cell exists exactly when |r-mid| + |c-mid| <= mid.
+    bool is_diamond() const {
+        const int R = adapter->rows(), C = adapter->cols();
+        if (R != C || R < 3 || R % 2 == 0) return false;
+        const int mid = R / 2;
+        for (int r = 0; r < R; ++r)
+            for (int c = 0; c < C; ++c)
+                if (adapter->cell_exists(r, c) != (std::abs(r - mid) + std::abs(c - mid) <= mid))
+                    return false;
+        return true;
+    }
+
     // ---- design size (used for the opening window size and as the scale reference) ----
     // Bigger cells on smaller boards: 3x3 -> 120, up to 5x5 -> 80, larger -> 66.
     int design_cell() const {
@@ -207,18 +225,29 @@ private:
         const int below = theme::S(14) + (pickBlock ? pickBlock + theme::S(10) : 0) + statusH;  // under the board
 
         // 1. the biggest square cell that fits the free space
+        // A diamond's outline sticks out half a cell on every side, so count one extra cell.
+        const bool diamond = is_diamond();
+        const int ext = diamond ? 1 : 0;
         const int availW = std::max(1, W - 2 * sideM);
         const int availH = std::max(1, H - top - bottomM - below);
-        const int cw = (availW - line) / C + line;
-        const int ch = (availH - line) / R + line;
+        const int cw = (availW - line) / (C + ext) + line;
+        const int ch = (availH - line) / (R + ext) + line;
         const int size = std::max(theme::S(20), std::min(cw, ch));
         const int stp = size - line;                         // distance between two cells (they overlap by `line`)
         const int bw = C * stp + line, bh = R * stp + line;
+        const int pad = diamond ? stp / 2 + line : 0;        // room for the outline around the board
 
         // 2. board + picker + status are one block, centred in the free area
         const int bx = (W - bw) / 2;
-        const int groupH = bh + below;
-        const int by = top + std::max(0, (H - top - bottomM - groupH) / 2);
+        const int groupH = bh + 2 * pad + below;
+        const int by = top + std::max(0, (H - top - bottomM - groupH) / 2) + pad;
+
+        outline_on = diamond;
+        if (diamond) {
+            outline_cx = bx + bw / 2;
+            outline_cy = by + bh / 2;
+            outline_half = (R / 2 + 1) * stp;                // every outer cell corner lies on this diamond
+        }
 
         place(back_btn, sideM, theme::back_y(), theme::back_w(), theme::back_h());
 
@@ -227,7 +256,7 @@ private:
                 place(cells[r * C + c], bx + c * stp, by + r * stp, size, size);
 
         // 3. picker rows, each row centred under the board
-        const int pickY = by + bh + theme::S(14);
+        const int pickY = by + bh + pad + theme::S(14);
         if (n > 0) {
             const int per_row = std::min(n, PICK_PER_ROW);
             const int pw = std::max(theme::S(16), std::min(theme::S(D_PICK_W), (bw - (per_row - 1) * gap) / per_row));
@@ -378,6 +407,13 @@ public:
 
     // The window was resized: re-place every control.
     void on_resize() override { layout(); }
+
+    // Background decoration, drawn behind the buttons: the white diamond outline.
+    void paint_overlay(HDC dc) override {
+        if (outline_on)
+            theme::diamond_outline(dc, outline_cx, outline_cy, outline_half,
+                std::max(3, theme::S(4)), theme::WHITE);
+    }
 
     // A button was clicked.
     void on_command(int id) override {

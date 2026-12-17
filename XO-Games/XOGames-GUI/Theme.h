@@ -172,6 +172,19 @@ namespace theme {
         }
     }
 
+    // White (or any colour) diamond outline centred at (cx, cy); `half` = distance from the
+    // centre to each tip. Used behind the Diamond board.
+    inline void diamond_outline(HDC dc, int cx, int cy, int half, int width, COLORREF c) {
+        Gdiplus::Graphics g(dc);
+        g.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
+        Gdiplus::PointF pts[4] = {
+            { (float)cx, (float)(cy - half) },{ (float)(cx + half), (float)cy },
+            { (float)cx, (float)(cy + half) },{ (float)(cx - half), (float)cy } };
+        Gdiplus::Pen pen(gcol(c), (float)width);
+        pen.SetLineJoin(Gdiplus::LineJoinRound);
+        g.DrawPolygon(&pen, pts, 4);
+    }
+
     // Rounded rectangle filled with a smooth diagonal gradient (the banner / top bar).
     inline void gradient_round_rect(HDC dc, const RECT& r, int radius, COLORREF a, COLORREF b) {
         Gdiplus::Graphics g(dc);

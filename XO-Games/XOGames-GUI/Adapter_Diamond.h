@@ -1,12 +1,12 @@
 // =============================================================================
-// Adapter_Diamond.h  -  GUI adapter for #6 Diamond Tic-Tac-Toe (5x5 diamond)   (owner: Student 3)
-// Checked against diamond.cpp:
+// Adapter_Diamond.h  -  GUI adapter for #6 Diamond Tic-Tac-Toe (7x7 diamond)   (owner: Student 3)
+// UPDATED for the 7x7 board of the assignment picture: rows of 1, 3, 5, 7, 5, 3, 1 cells
+// (25 playable cells, centre = (3,3)).
 //   board class  DiamondBoard           header diamond.h
 //   AI class     DiamondMinimaxPlayer(name, symbol)
 //   symbols      'X' and 'O'
-//   shape        the constructor makes a cell playable when |i-2| + |j-2| <= 2 (13 cells) and marks
-//                the other 12 as BLOCKED ('#'). cell_exists below uses the SAME rule, so the
-//                buttons match the board exactly (the draw happens after 13 moves).
+//   shape        cell_exists below MUST be the same rule as your new DiamondBoard constructor:
+//                the buttons are drawn only where the board accepts a mark.
 // =============================================================================
 #pragma once
 #include "AdapterHelpers.h"
@@ -19,12 +19,17 @@
 
 class DiamondAdapter : public GameAdapter<char> {
 public:
-    int rows() const override { return 5; }
-    int cols() const override { return 5; }
+    static constexpr int SIZE = 7;          // 7 x 7 grid
+    static constexpr int CENTRE = 3;        // the middle cell is (3, 3)
 
-    // Same formula as the DiamondBoard constructor: no button for the 12 corner cells.
+    int rows() const override { return SIZE; }
+    int cols() const override { return SIZE; }
+
+    // A cell exists when it is close enough to the centre: |r-3| + |c-3| <= 3.
+    // TODO 1: open your new DiamondBoard constructor and check that it uses the same formula
+    //         (the old 5x5 version used |i-2| + |j-2| <= 2). If yours differs, change this line.
     bool cell_exists(int r, int c) const override {
-        return std::abs(r - 2) + std::abs(c - 2) <= 2;
+        return std::abs(r - CENTRE) + std::abs(c - CENTRE) <= CENTRE;
     }
 
     std::shared_ptr<bgf::Board<char>> make_board() const override {
@@ -45,7 +50,10 @@ public:
 #endif
 
 // CHECKLIST
-//  [ ] TODO 1: open diamond.h: BLANK must be ' ' (BLOCKED cells never get a button, so '#' is never shown).
-//  [ ] TODO 2: click all 13 buttons in a game: every click must place a mark.
-//  [ ] TODO 3: win with a line of 3 AND a line of 4 in different directions; also fill 13 cells for "Draw!".
-//  [ ] TODO 4: Human vs Smart AI (search depth 4).
+//  [ ] TODO 2: the board on screen is a diamond with rows of 1, 3, 5, 7, 5, 3, 1 buttons.
+//  [ ] TODO 3: click all 25 buttons in one game: every click must place a mark (a dead button = the
+//              formula above and your board disagree).
+//  [ ] TODO 4: win with a line of 3 AND a line of 4 in different directions; fill all 25 cells for "Draw!"
+//              (check the draw count in diamond.cpp: the old code used n_moves == 13).
+//  [ ] TODO 5: Human vs Smart AI. The old AI searched depth 4 and valued the centre (2,2): with 7x7 the
+//              centre is (3,3) and there are 25 cells, so update that in diamond.cpp or the AI will be weak/slow.

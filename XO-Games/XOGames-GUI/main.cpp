@@ -321,7 +321,11 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         HDC dc = BeginPaint(hwnd, &ps);
         RECT rc;
         GetClientRect(hwnd, &rc);
-        theme::paint_window(dc, rc, g_screen != nullptr, g_title);
+        {
+            theme::Buffer buf(dc, rc);                     // background + overlay in one flicker-free copy
+            theme::paint_window(buf.dc, rc, g_screen != nullptr, g_title);
+            if (g_screen) g_screen->paint_overlay(buf.dc); // e.g. the diamond outline (behind the buttons)
+        }
         EndPaint(hwnd, &ps);
         return 0;
     }
