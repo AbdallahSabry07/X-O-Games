@@ -88,8 +88,8 @@ void play_5x5TTT() {
 }
 
 void play_diamond() {
-	auto ui = std::make_shared<DiamondConsoleUI>();
-	auto board = std::make_shared<MisereBoard>();
+auto ui = std::make_shared<DiamondConsoleUI>();
+	auto board = std::make_shared<DiamondBoard>();
 	auto players = ui->setup_players();
 	bgf::GameEngine<char> game(board, players, ui);
 	game.run();
