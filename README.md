@@ -110,18 +110,23 @@ Choose a game:
 
 ### GUI files
 
-1. `******`
-2. `******`
-3. `******`
-4. `******`
-5. `******`
-6. `******`
-7. `******`
-8. `******`
-9. `******`
-10. `******`
-11. `******`
-12. `******`
+1. `Theme.h`
+2. `GameScreen.h`
+3. `BoardScreen.h`
+4. `Adapters.h`
+5. `AdapterHelpers.h`
+6. `Adapter_XO.h`
+7. `Adapter_Word.h`
+8. `Adapter_SUS.h`
+9. `Adapter_Pyramid.h`
+10. `Adapter_Numerical.h`
+11. `Adapter_Misere.h`
+12. `Adapter_Memory.h`
+13. `Adapter_Infinity.h`
+14. `Adapter_FourInARow.h`
+15. `Adapter_FourByFour.h`
+16. `Adapter_FiveByFive.h`
+17. `Adapter_Diamond.h`
 
 ---
 
