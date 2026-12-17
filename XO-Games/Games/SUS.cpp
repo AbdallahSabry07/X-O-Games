@@ -12,7 +12,7 @@
     };
 
     int SUSboard::player_index(const bgf::Player<char>& player) const {
-        if (player.get_symbol() == '1'){
+        if (player.get_symbol() == 'S'){
             return 0;
         }
         return 1;
@@ -26,13 +26,19 @@
         if (!in_bounds(x, y) || board[x][y] != BLANK){
             return false;
         }
+
+        if (symbol != 'S' && symbol != 'U'){
+            return false;
+        }
+
         board[x][y] = symbol;
-        calculate_points();
+        calculate_points(symbol);
         ++n_moves;
         return true;
     }
 
-    void SUSboard::calculate_points() {
+    void SUSboard::calculate_points(char symbol) {
+        int current_player = (symbol == 'S') ? 0 : 1;
         std::string SUS_word = "SUS";
         for (int i = 0; i < 3; ++i) {
             std::string h = "";
@@ -46,11 +52,11 @@
             
             if (!check_table[i] && h == SUS_word) {
                 SUSboard::check_table[i] = true;
-                update_win_points(n_moves % 2);
+                update_win_points(current_player);
             }
             if (!check_table[i+3] && v == SUS_word) {
                 SUSboard::check_table[i+3] = true;
-                update_win_points(n_moves % 2);
+                update_win_points(current_player);
             }
         }
         std::string d1 = "";
@@ -60,7 +66,7 @@
         
         if(!check_table[6] && d1 == SUS_word){
             SUSboard::check_table[6] = true;
-            update_win_points(n_moves % 2);
+            update_win_points(current_player);
         }
 
         std::string d2 = "";
@@ -69,7 +75,7 @@
         d2 += toupper(board[2][0]);
         if(!check_table[7] && d2 == SUS_word){
             SUSboard::check_table[7] = true;
-            update_win_points(n_moves % 2);
+            update_win_points(current_player);
         }
         return;
     }
@@ -115,28 +121,18 @@
 
     std::vector<bgf::Move<char>> SUSboard::get_valid_moves(char symbol) const {
         std::vector<bgf::Move<char>> moves;
-        moves.reserve((9 - n_moves) * 2);
+        moves.reserve(9 - n_moves);
 
         for (int i = 0; i < rows; ++i) {
             for (int j = 0; j < columns; ++j) {
                 if (board[i][j] == BLANK) {
-                    moves.emplace_back(i, j, 'S');
-                    moves.emplace_back(i, j, 'U');
+                    moves.emplace_back(i, j, symbol);
                 }
             }
         }
         return moves;
     }
 
-
-// ==================
-    char SUSPlayerAI::opponent_symbol() const {
-        return (symbol == '1') ? '2' : '1';
-    }
-
-    int SUSPlayerAI::minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing) const {
-        return 0;
-    }
 
     // ==================== SUSConsole ====================
 
@@ -159,22 +155,33 @@
             }
         };
 
+        char letter;
+        std::cout << "Player 1, choose your letter (S or U): ";
+        while (!(std::cin >> letter) || (toupper(letter) != 'S' && toupper(letter) != 'U')) {
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "Invalid choice. Enter S or U: ";
+        }
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+        char first = toupper(letter);
+        char second = (first == 'S') ? 'U' : 'S';
+
         return {
-            create_player("Player 1", '1'),
-            create_player("Player 2", '2')
+            create_player("Player 1", first),
+            create_player("Player 2", second)
         };
     }
 
     std::optional<bgf::Move<char>> SUSConsole::get_human_move(const bgf::Player<char>& player) {
         int x, y;
-        char letter;
-        std::cout << "\n" << player.get_name() <<", Enter x and y (0 to 2) and letter (S or U): ";
+        std::cout << "\n" << player.get_name() << " (" << player.get_symbol() << "), Enter x and y (0 to 2): ";
 
-        while (!(std::cin >> x >> y >> letter) || x < 0 || x > 2 || y < 0 || y > 2 || (toupper(letter) != 'S' && toupper(letter) != 'U')) {
+        while (!(std::cin >> x >> y) || x < 0 || x > 2 || y < 0 || y > 2) {
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            std::cout << "Invalid input. Enter x and y (0 to 2) and S or U: ";
+            std::cout << "Invalid input. Enter x and y (0 to 2): ";
         }
 
-        return bgf::Move<char>(x, y, toupper(letter));
+        return bgf::Move<char>(x, y, player.get_symbol());
     }
