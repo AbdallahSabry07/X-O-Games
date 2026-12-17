@@ -140,6 +140,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="..\Games\InfinityBoard.h" />
     <ClInclude Include="AdapterHelpers.h" />
     <ClInclude Include="Adapters.h" />
     <ClInclude Include="Adapter_Diamond.h" />

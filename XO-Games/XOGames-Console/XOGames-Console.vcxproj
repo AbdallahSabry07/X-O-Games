@@ -163,9 +163,13 @@
     <ClCompile Include="..\Games\FiveByFiveTTT.cpp" />
     <ClCompile Include="..\Games\FourInARow.cpp" />
     <ClCompile Include="..\Games\FourxFourTTT.cpp" />
+    <ClCompile Include="..\Games\InfinityBoard.cpp" />
+    <ClCompile Include="..\Games\InfinityRules.cpp" />
+    <ClCompile Include="..\Games\InfinityUI.cpp" />
     <ClCompile Include="..\Games\MemoryBoard.cpp" />
     <ClCompile Include="..\Games\MemoryUI.cpp" />
     <ClCompile Include="..\Games\misere.cpp" />
+    <ClCompile Include="..\Games\MoveHistory.cpp" />
     <ClCompile Include="..\Games\NumericalBoard.cpp" />
     <ClCompile Include="..\Games\NumericalUI.cpp" />
     <ClCompile Include="..\Games\pyramid.cpp" />

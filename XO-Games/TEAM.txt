@@ -1,0 +1,24 @@
+// File with team details and who did which part of the code
+SECTION:       S29,30
+TA_NAME:       Mennat Allah Mamdouh
+
+ZIP_FILE:      CS213_A3_Part1_S29_20250382_20250473_20250700_20250480.zip
+
+ID1:           20250382
+NAME1:         Abdallah Sabry Mohammed Ahmad 
+FILES1:        NumericalBoard.h/.cpp - SUS.h/.cpp - FourInARow.h/.cpp - InfinityRules.cpp
+
+ID2:           20250473
+NAME2:         Fayrouz Ibrahim Ali Ahmed
+FILES2:        NumericalUI.h/.cpp - word.h/.cpp - FiveByFive.h/.cpp - InfinityUI.h/.cpp
+
+ID3:           20250700
+NAME3:         Nada Ibrahim Abdelnabi
+FILES3:        MemoryUI.h/.cpp - FourxFour.h/.cpp - pyramid.h/.cpp - MoveHistory.h/.cpp
+
+ID4:           20250480
+NAME4:         Kareem Ahmed Taha Ismael
+FILES4:        MemoryBoard.h/.cpp - Misere.h/.cpp - diamond.h/.cpp - InfinityBoard.h/.cpp
+
+GITHUB:        https://github.com/AbdallahSabry07/X-O-Games
+VIDEO_GUI:     https://youtube.com/...
